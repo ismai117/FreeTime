@@ -128,7 +128,7 @@ fun SettingsScreen(
             }
 
             FtTextButton(
-                text = "Redo setup",
+                text = "Onboarding",
                 onClick = { sink(SettingsEvent.RestartSetup) },
                 height = 60.dp,
             )
