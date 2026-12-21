@@ -8,3 +8,6 @@
 # Datasource local storage ignored files
 /dataSources/
 /dataSources.local.xml
+# Run configurations and the selected device are per machine; the IDE creates them
+/runConfigurations/
+/deploymentTargetSelector.xml
