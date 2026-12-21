@@ -184,19 +184,3 @@ first time you run it.
 ```
 
 You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
-
-## Project layout
-
-```
-FreeTime/
-├── androidApp/          The Android app
-├── iosApp/              The iOS app
-├── shared/              What both apps share to start up
-├── core/                Moving between screens
-├── designsystem/        Colours, fonts, icons, and the buttons and fields every screen uses
-├── domain/              How the app works: your routine, your plans and "Plan for me"
-├── data/                Saving everything on your phone
-├── ui/                  The screens: setup, schedule and settings
-├── docs/screenshots/    The screenshots in this README
-└── templates/           Build settings the modules share
-```
