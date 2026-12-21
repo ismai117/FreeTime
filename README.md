@@ -42,6 +42,11 @@ helps me fit in the things I want to do, not just the things I have to do.
 - **It will keep changing.** I'll keep improving it, with the aim of making it really
   flexible. If something in my schedule changes, updating FreeTime should take seconds,
   not a rethink of the whole week.
+- **Simple comes first.** The most important thing is that FreeTime feels sleek and easy
+  to use, never clunky. A feature only goes in if it fits naturally. If it makes the app
+  harder to use, it waits until it can be done well, or it doesn't go in at all.
+- **The design was made with Claude.** Every screen started as a design I made with
+  Claude, and the design will keep evolving along with the app.
 - **It's how I'm learning AI.** FreeTime is also my project for learning agentic AI and
   running LLMs locally on the device. "Plan for me" is where that starts, and more AI
   features will follow.
@@ -127,7 +132,8 @@ Every screen comes in light and dark. Switch between them in Settings.
 
 ## To do
 
-FreeTime will keep growing. This is what's planned, roughly in order.
+FreeTime will keep growing. This is what's planned, roughly in order. Nothing here goes
+in at the cost of keeping the app simple.
 
 ### AI
 
