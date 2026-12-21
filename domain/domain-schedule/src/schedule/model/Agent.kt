@@ -1,10 +1,10 @@
 package schedule.model
 
-import kotlin.math.roundToInt
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import routine.model.weekday
+import kotlin.math.roundToInt
 
 data class Suggestion(
     val id: Int,
@@ -51,11 +51,13 @@ fun readGoal(text: String): Goal {
     val total = if (hours != null) minOf(12.0, hours) * 60 else 0.0
     val sessions = when {
         hours != null -> (total / 60).roundToInt()
+
         times != null -> when (times.lowercase()) {
             "once" -> 1
             "twice" -> 2
             else -> times.toInt()
         }
+
         else -> 2
     }.coerceIn(1, 5)
     val name = t.replace(leadIn, "").replace(frequency, "").trim().ifEmpty { t }.take(MAX_GOAL_NAME).trim()

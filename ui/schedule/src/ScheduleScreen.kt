@@ -24,8 +24,8 @@ import dev.zacsweers.metro.AppScope
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.datetime.daysUntil
 import org.freetime.core.screenkeys.ScheduleScreenKey
-import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.FtScrim
+import org.freetime.designsystem.FtTheme
 import org.freetime.ui.schedule.components.Agenda
 import org.freetime.ui.schedule.components.AskBar
 import org.freetime.ui.schedule.components.BottomFade
@@ -81,10 +81,12 @@ fun ScheduleScreen(
                 BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
                 ReviewCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
             }
+
             is ScheduleOverlay.Move -> {
                 BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
                 MoveCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
             }
+
             else -> if (state.planForMe) {
                 BottomFade(132.dp, solidFraction = 0.52f, modifier = Modifier.align(Alignment.BottomCenter))
                 AskBar(onClick = { sink(ScheduleEvent.OpenGoal) }, modifier = Modifier.align(Alignment.BottomCenter))
@@ -96,8 +98,11 @@ fun ScheduleScreen(
                 FtScrim(onDismiss = { sink(ScheduleEvent.Close) })
                 DatePickerCard(overlay, sink, Modifier.align(Alignment.TopCenter).fillMaxWidth())
             }
+
             is ScheduleOverlay.PlanSheet -> PlanSheet(overlay, sink)
+
             is ScheduleOverlay.Goal -> GoalSheet(overlay, sink)
+
             else -> Unit
         }
     }

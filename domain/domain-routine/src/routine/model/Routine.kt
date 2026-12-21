@@ -7,7 +7,8 @@ data class Routine(
     val bedtime: Int = 22 * 60,
     val wake: Int = 6 * 60,
     val getReady: Int = 60,
-    val fixed: List<FixedItem> = listOf(FixedItem(id = 1, name = "Gym", start = 7 * 60, duration = 90, days = WEEKDAYS)),
+    val fixed: List<FixedItem> =
+        listOf(FixedItem(id = 1, name = "Gym", start = 7 * 60, duration = 90, days = WEEKDAYS)),
     val ideas: List<String> = listOf("Muay Thai", "Learn something", "Read", "See friends"),
     val customIdeas: List<String> = emptyList(),
     val setupDone: Boolean = false,
@@ -16,8 +17,14 @@ data class Routine(
 
     companion object {
         val SUGGESTED_IDEAS = listOf(
-            "Muay Thai", "Learn something", "Read", "See friends",
-            "Cook", "Go for a walk", "Swim", "Do nothing",
+            "Muay Thai",
+            "Learn something",
+            "Read",
+            "See friends",
+            "Cook",
+            "Go for a walk",
+            "Swim",
+            "Do nothing",
         )
 
         val SUGGESTED_FIXED = listOf("Commute", "Dinner", "Study", "Family time")

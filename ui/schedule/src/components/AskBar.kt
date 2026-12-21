@@ -37,7 +37,13 @@ fun BottomFade(
             Modifier
                 .fillMaxWidth()
                 .height(height)
-                .background(Brush.verticalGradient(0f to Color.Transparent, 1f - solidFraction to background, 1f to background)),
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        1f - solidFraction to background,
+                        1f to background,
+                    ),
+                ),
         )
         Box(
             Modifier

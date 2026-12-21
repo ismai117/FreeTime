@@ -15,10 +15,10 @@ import ai.model.ModelInfo
 import ai.model.ModelProblem
 import ai.model.ModelState
 import com.llamatik.core.platform.LlamaBridge
-import di.PlatformContext
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
+import di.PlatformContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

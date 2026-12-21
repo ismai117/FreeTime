@@ -63,7 +63,13 @@ fun AiModelRow(
             FtTextButton(
                 text = action.label,
                 onClick = { onAction(action) },
-                color = if (action == AiModelAction.REMOVE || action == AiModelAction.CANCEL) colors.muted else colors.ink,
+                color = if (action == AiModelAction.REMOVE ||
+                    action == AiModelAction.CANCEL
+                ) {
+                    colors.muted
+                } else {
+                    colors.ink
+                },
                 horizontalPadding = 8.dp,
             )
         }

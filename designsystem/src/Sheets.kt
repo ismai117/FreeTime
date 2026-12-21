@@ -51,7 +51,12 @@ fun FtScrim(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
             .fillMaxSize()
             .background(FtColors.Scrim)
             .pointerInput(onDismiss) { detectTapGestures { onDismiss() } }
-            .semantics(mergeDescendants = true) { onClick(label = "Close") { onDismiss(); true } },
+            .semantics(mergeDescendants = true) {
+                onClick(label = "Close") {
+                    onDismiss()
+                    true
+                }
+            },
     )
 }
 

@@ -1,14 +1,14 @@
 package org.freetime.ui.settings
 
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.remember
 import ai.model.ModelInfo
 import ai.model.ModelProblem
 import ai.model.ModelState
 import ai.repository.AiSettingsRepository
 import ai.repository.LocalModelRepository
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import appearance.model.ThemeMode
 import appearance.repository.AppearanceRepository
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -39,7 +39,11 @@ fun SettingsPresenter(
 
     return SettingsState(
         rows = rows,
-        themeMode = if (chosenTheme == ThemeMode.SYSTEM) if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT else chosenTheme,
+        themeMode = if (chosenTheme ==
+            ThemeMode.SYSTEM
+        ) if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT else {
+            chosenTheme
+        },
         planForMe = planForMe,
         aiModel = if (planForMe) aiModelUi(localModelRepository.model, modelState) else null,
     ) { event ->
@@ -51,8 +55,11 @@ fun SettingsPresenter(
             is SettingsEvent.SetPlanForMe -> aiSettingsRepository.setPlanForMeEnabled(event.enabled)
 
             is SettingsEvent.AiModel -> when (event.action) {
-                AiModelAction.DOWNLOAD, AiModelAction.CONTINUE, AiModelAction.TRY_AGAIN -> localModelRepository.download()
+                AiModelAction.DOWNLOAD, AiModelAction.CONTINUE, AiModelAction.TRY_AGAIN ->
+                    localModelRepository.download()
+
                 AiModelAction.CANCEL -> localModelRepository.cancelDownload()
+
                 AiModelAction.REMOVE -> localModelRepository.remove()
             }
 
@@ -68,13 +75,21 @@ private fun settingsRows(routine: Routine): List<SettingsRow> {
     return listOf(
         SettingsRow(
             title = "Work",
-            value = if (work.days.isEmpty()) "Not set" else "${clock(work.start)} to ${clock(work.end)}, ${describeDays(work.days)}",
+            value = if (work.days.isEmpty()) {
+                "Not set"
+            } else {
+                "${clock(
+                    work.start,
+                )} to ${clock(work.end)}, ${describeDays(work.days)}"
+            },
             step = 1,
         ),
         SettingsRow("Sleep", "${clock(routine.bedtime)} to ${clock(routine.wake)}", step = 2),
         SettingsRow(
             title = "Fixed routine",
-            value = routine.fixed.joinToString("; ") { "${it.name}, ${clock(it.start)} to ${clock(it.end)}" }.ifEmpty { "Nothing yet" },
+            value = routine.fixed.joinToString("; ") {
+                "${it.name}, ${clock(it.start)} to ${clock(it.end)}"
+            }.ifEmpty { "Nothing yet" },
             step = 3,
         ),
         SettingsRow("Things you want to do", routine.ideas.joinToString(", ").ifEmpty { "Nothing yet" }, step = 4),
@@ -88,6 +103,7 @@ internal fun aiModelUi(model: ModelInfo, state: ModelState): AiModelUi = when (s
         action = AiModelAction.DOWNLOAD,
         progress = null,
     )
+
     is ModelState.Downloading -> {
         val fraction = if (state.totalBytes > 0) state.downloadedBytes.toFloat() / state.totalBytes else 0f
         AiModelUi(
@@ -96,6 +112,7 @@ internal fun aiModelUi(model: ModelInfo, state: ModelState): AiModelUi = when (s
             progress = fraction,
         )
     }
+
     is ModelState.Paused -> {
         val fraction = if (state.totalBytes > 0) state.downloadedBytes.toFloat() / state.totalBytes else 0f
         AiModelUi(
@@ -104,22 +121,26 @@ internal fun aiModelUi(model: ModelInfo, state: ModelState): AiModelUi = when (s
             progress = fraction,
         )
     }
+
     ModelState.Available, ModelState.Loading, ModelState.Ready -> AiModelUi(
         status = "On this phone: ${model.name}, ${gigabytes(model.sizeBytes)}",
         action = AiModelAction.REMOVE,
         progress = null,
     )
+
     is ModelState.Failed -> when (state.problem) {
         ModelProblem.NOT_ENOUGH_SPACE -> AiModelUi(
             status = "Not enough space. It needs ${gigabytes(model.sizeBytes + SPACE_TO_SPARE)} free.",
             action = AiModelAction.TRY_AGAIN,
             progress = null,
         )
+
         ModelProblem.DOWNLOAD_FAILED -> AiModelUi(
             status = "The download stopped. Check your connection and try again.",
             action = AiModelAction.TRY_AGAIN,
             progress = null,
         )
+
         ModelProblem.CANT_LOAD -> AiModelUi(
             status = "The AI couldn't start on this phone. Remove it to free the space.",
             action = AiModelAction.REMOVE,

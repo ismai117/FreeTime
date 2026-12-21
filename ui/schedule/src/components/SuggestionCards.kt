@@ -37,7 +37,9 @@ fun ReviewCard(
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FtPrimaryButton(review.acceptLabel, onClick = { sink(ScheduleEvent.Accept) }, modifier = Modifier.weight(1f))
+            FtPrimaryButton(review.acceptLabel, onClick = {
+                sink(ScheduleEvent.Accept)
+            }, modifier = Modifier.weight(1f))
             FtTextButton("Not now", onClick = { sink(ScheduleEvent.Close) }, height = 52.dp, horizontalPadding = 16.dp)
         }
     }

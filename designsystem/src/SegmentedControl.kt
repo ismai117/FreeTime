@@ -44,7 +44,10 @@ fun FtSegmentedControl(
                     .then(
                         if (selected) {
                             Modifier
-                                .dropShadow(segmentShape, Shadow(radius = 2.dp, color = Color(0x1A0C0D10), offset = DpOffset(0.dp, 1.dp)))
+                                .dropShadow(
+                                    segmentShape,
+                                    Shadow(radius = 2.dp, color = Color(0x1A0C0D10), offset = DpOffset(0.dp, 1.dp)),
+                                )
                                 .background(colors.background, segmentShape)
                         } else {
                             Modifier

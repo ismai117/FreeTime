@@ -101,10 +101,12 @@ fun FtTheme(
 
 object FtTheme {
     val colors: FtColors
-        @Composable @ReadOnlyComposable get() = LocalColors.current
+        @Composable @ReadOnlyComposable
+        get() = LocalColors.current
 
     val typography: FtTypography
-        @Composable @ReadOnlyComposable get() = LocalTypography.current
+        @Composable @ReadOnlyComposable
+        get() = LocalTypography.current
 }
 
 @Composable

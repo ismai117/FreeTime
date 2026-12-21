@@ -106,14 +106,18 @@ fun PlanSheet(
                         .semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            FtPrimaryButton(sheet.saveLabel, onClick = { sink(ScheduleEvent.SaveDraft) }, modifier = Modifier.fillMaxWidth())
+            FtPrimaryButton(sheet.saveLabel, onClick = {
+                sink(ScheduleEvent.SaveDraft)
+            }, modifier = Modifier.fillMaxWidth())
             if (sheet.editing) {
                 FtSecondaryButton(
                     text = "Can't make it, find another time",
                     onClick = { sink(ScheduleEvent.CantMakeIt) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                FtTextButton("Remove", onClick = { sink(ScheduleEvent.RemoveDraft) }, modifier = Modifier.fillMaxWidth())
+                FtTextButton("Remove", onClick = {
+                    sink(ScheduleEvent.RemoveDraft)
+                }, modifier = Modifier.fillMaxWidth())
             }
         }
     }

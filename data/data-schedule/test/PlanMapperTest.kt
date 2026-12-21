@@ -1,9 +1,9 @@
 package schedule.mapper
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
 import schedule.model.Plan
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class PlanMapperTest {
     @Test

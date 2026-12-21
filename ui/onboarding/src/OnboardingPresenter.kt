@@ -11,9 +11,9 @@ import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
+import kotlinx.coroutines.launch
 import org.freetime.core.screenkeys.OnboardingScreenKey
 import org.freetime.core.screenkeys.ScheduleScreenKey
-import kotlinx.coroutines.launch
 import org.freetime.designsystem.TimeField
 import routine.model.FixedItem
 import routine.model.Routine
@@ -83,10 +83,13 @@ fun OnboardingPresenter(
     }
 
     val chips = when (step) {
-        OnboardingStep.FIXED_ROUTINE -> Routine.SUGGESTED_FIXED
-            .filter { name -> routine.fixed.none { it.name == name } }
-            .map { ChipUi(it, selected = false) }
+        OnboardingStep.FIXED_ROUTINE ->
+            Routine.SUGGESTED_FIXED
+                .filter { name -> routine.fixed.none { it.name == name } }
+                .map { ChipUi(it, selected = false) }
+
         OnboardingStep.IDEAS -> routine.allIdeas.map { ChipUi(it, selected = it in routine.ideas) }
+
         else -> emptyList()
     }
 
@@ -117,13 +120,21 @@ fun OnboardingPresenter(
             is OnboardingEvent.ChangeTime -> when (step) {
                 OnboardingStep.WORK -> update { r ->
                     val range = TimeRange(r.work.start, r.work.end).let {
-                        if (event.field == TimeField.Start) it.withStart(event.minutes, keepDuration = false) else it.withEnd(event.minutes)
+                        if (event.field ==
+                            TimeField.Start
+                        ) {
+                            it.withStart(event.minutes, keepDuration = false)
+                        } else {
+                            it.withEnd(event.minutes)
+                        }
                     }
                     r.copy(work = r.work.copy(start = range.start, end = range.end))
                 }
+
                 OnboardingStep.SLEEP -> update {
                     if (event.field == TimeField.Start) it.withBedtime(event.minutes) else it.withWake(event.minutes)
                 }
+
                 else -> Unit
             }
 
@@ -161,14 +172,30 @@ fun OnboardingPresenter(
             is OnboardingEvent.ChangeFixedTime -> openFixed?.let { item ->
                 updateFixed(item.id) {
                     val range = TimeRange(it.start, it.end).let { r ->
-                        if (event.field == TimeField.Start) r.withStart(event.minutes, keepDuration = true) else r.withEnd(event.minutes)
+                        if (event.field ==
+                            TimeField.Start
+                        ) {
+                            r.withStart(event.minutes, keepDuration = true)
+                        } else {
+                            r.withEnd(event.minutes)
+                        }
                     }
                     it.copy(start = range.start, duration = range.duration)
                 }
             }
 
             is OnboardingEvent.ToggleFixedDay -> openFixed?.let { item ->
-                updateFixed(item.id) { it.copy(days = if (event.day in it.days) it.days - event.day else it.days + event.day) }
+                updateFixed(item.id) {
+                    it.copy(
+                        days = if (event.day in
+                            it.days
+                        ) {
+                            it.days - event.day
+                        } else {
+                            it.days + event.day
+                        },
+                    )
+                }
             }
 
             OnboardingEvent.CloseFixedItem -> openFixedId = null
@@ -181,10 +208,12 @@ fun OnboardingPresenter(
 
             OnboardingEvent.Continue -> when {
                 screen.fromSettings -> navigator.pop()
+
                 step == OnboardingStep.IDEAS -> {
                     update { it.copy(setupDone = true) }
                     navigator.resetRoot(ScheduleScreenKey)
                 }
+
                 else -> navigator.goTo(OnboardingScreenKey(step.number + 1))
             }
 
@@ -211,10 +240,21 @@ private fun freeDay(routine: Routine): FreeDayUi {
     val segments = mutableListOf<DaySegment>()
     paint.forEach { kind ->
         val last = segments.lastOrNull()
-        if (last != null && last.kind == kind) segments[segments.lastIndex] = last.copy(quarters = last.quarters + 1)
-        else segments += DaySegment(kind, 1)
+        if (last != null && last.kind == kind) {
+            segments[segments.lastIndex] = last.copy(quarters = last.quarters + 1)
+        } else {
+            segments += DaySegment(kind, 1)
+        }
     }
-    val shown = segments.map { if (it.kind == SegmentKind.Free && it.quarters < 3) it.copy(kind = SegmentKind.TooShort) else it }
+    val shown = segments.map {
+        if (it.kind == SegmentKind.Free &&
+            it.quarters < 3
+        ) {
+            it.copy(kind = SegmentKind.TooShort)
+        } else {
+            it
+        }
+    }
     val free = shown.filter { it.kind == SegmentKind.Free }.sumOf { it.quarters * 15 }
     return FreeDayUi("${duration(free)} free on a workday", shown)
 }

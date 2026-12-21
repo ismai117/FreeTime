@@ -36,8 +36,11 @@ fun FtChip(
             modifier = Modifier
                 .height(36.dp)
                 .then(
-                    if (selected) Modifier.background(colors.sun, shape)
-                    else Modifier.border(1.dp, colors.line, shape),
+                    if (selected) {
+                        Modifier.background(colors.sun, shape)
+                    } else {
+                        Modifier.border(1.dp, colors.line, shape)
+                    },
                 )
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,

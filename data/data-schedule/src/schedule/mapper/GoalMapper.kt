@@ -1,12 +1,12 @@
 package schedule.mapper
 
-import kotlin.math.roundToInt
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import schedule.model.Goal
+import kotlin.math.roundToInt
 
 // Turns what the model pulled out of the sentence into a Goal. The model leaves a field null when
 // the person didn't say it, and the defaults are filled in here. Anything malformed gives null, so
