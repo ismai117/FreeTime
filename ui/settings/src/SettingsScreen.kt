@@ -128,7 +128,7 @@ fun SettingsScreen(
             }
 
             FtTextButton(
-                text = "Go through setup again",
+                text = "Redo setup",
                 onClick = { sink(SettingsEvent.RestartSetup) },
                 height = 60.dp,
             )
