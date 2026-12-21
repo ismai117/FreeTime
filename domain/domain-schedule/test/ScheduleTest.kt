@@ -33,7 +33,7 @@ class ScheduleTest {
 
     @Test
     fun `reads a goal in plain words`() {
-        assertEquals(Goal("Learn guitar", 3, 60, byHours = true), readGoal("Learn guitar, 3 hours a week"))
+        assertEquals(Goal("Learn to code", 3, 60, byHours = true), readGoal("Learn to code, 3 hours a week"))
         assertEquals(Goal("Run", 3, 60, byHours = false), readGoal("Run 3 times a week"))
         assertEquals(Goal("Read", 2, 60, byHours = false), readGoal("Read twice a week"))
         assertEquals(Goal("Paint", 2, 60, byHours = false), readGoal("I want to paint"))
@@ -42,7 +42,7 @@ class ScheduleTest {
     @Test
     fun `suggested sessions fit in free time`() {
         val week = Week(Routine(), emptyList())
-        val proposal = week.propose("Learn guitar, 3 hours a week", monday)
+        val proposal = week.propose("Learn to code, 3 hours a week", monday)
         assertEquals(3, proposal.items.size)
         proposal.items.forEach { s ->
             val free = week.timeline(s.date).filter { it.kind == SlotKind.Free }

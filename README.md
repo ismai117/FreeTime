@@ -2,7 +2,7 @@
 
 **Make the most of the time that's actually yours.**
 
-Everyone has things they keep meaning to get to: learning a language, picking up guitar,
+Everyone has things they keep meaning to get to: learning a language, training Muay Thai,
 getting to the gym three times a week, finishing that book. The time is usually there.
 It's just scattered across the week in gaps you don't notice: an evening here, a free
 morning there, the hour between getting home and dinner.
@@ -20,8 +20,8 @@ the way.
 
 ### What it's for
 
-- **Learning new skills.** Find regular slots for a language, an instrument, coding, or
-  a course, and keep coming back to them week after week.
+- **Learning new skills.** Find regular slots for a language, coding, a martial
+  art or a course, and keep coming back to them week after week.
 - **Fitting in exercise.** See where a run, a class or a gym session actually fits,
   instead of hoping you'll find the time.
 - **Reading, hobbies and people.** Make room for the things that slip first when a week
@@ -96,7 +96,7 @@ and dark mode.
 
 At the bottom of the schedule there's a box that asks *"What do you want time for?"*
 
-- Say what you want in plain words, like **"Learn guitar, 3 hours a week"**.
+- Say what you want in plain words, like **"Muay Thai, 3 times a week"** or **"Learn to code, 3 hours a week"**.
 - FreeTime suggests sessions, using only real free slots and preferring days with nothing
   else planned. You see them on the schedule before anything is added, and you can drop
   any you don't want.
@@ -159,7 +159,7 @@ in at the cost of keeping the app simple.
 - [ ] **Things to improve.** Spot patterns, like plans that keep getting moved, days with
       no free time at all, or goals that haven't had a session in weeks, and suggest small
       changes.
-- [ ] **Progress on goals.** Track how many hours went into "learn guitar" or "exercise"
+- [ ] **Progress on goals.** Track how many hours went into "Muay Thai" or "learn to code"
       this week compared to what you aimed for.
 
 ---
