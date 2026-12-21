@@ -17,7 +17,7 @@ data class Routine(
     companion object {
         val SUGGESTED_IDEAS = listOf(
             "Muay Thai", "Learn something", "Read", "See friends",
-            "Cook", "Go for a walk", "Play music", "Do nothing",
+            "Cook", "Go for a walk", "Swim", "Do nothing",
         )
 
         val SUGGESTED_FIXED = listOf("Commute", "Dinner", "Study", "Family time")

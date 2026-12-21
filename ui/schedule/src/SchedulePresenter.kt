@@ -44,7 +44,7 @@ import schedule.model.propose
 import schedule.model.timeline
 import schedule.repository.PlanRepository
 
-private val GOAL_EXAMPLES = listOf("Learn guitar, 3 hours a week", "Run 3 times a week", "Read twice a week")
+private val GOAL_EXAMPLES = listOf("Muay Thai, 3 times a week", "Learn to code, 3 hours a week", "Read twice a week")
 
 private const val DAYS_BACK = 365
 private const val DAYS_AHEAD = 730
