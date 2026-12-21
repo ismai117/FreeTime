@@ -1,4 +1,9 @@
 modules:
-  - androidApp
-  - iosApp
-  - shared
+  - ./androidApp
+  - ./core/circuit
+  - ./core/screenkeys
+  - ./iosApp
+  - ./shared
+  - ./ui/onboarding
+  - ./ui/schedule
+  - ./ui/settings

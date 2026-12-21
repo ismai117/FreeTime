@@ -1,0 +1,5 @@
+# Pinned because Metro is a compiler plugin and only works with the Kotlin versions it supports.
+# Check https://zacsweers.github.io/metro/latest/compatibility/ before changing it.
+settings:
+  kotlin:
+    version: 2.5.0

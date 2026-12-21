@@ -1,0 +1,17 @@
+# The Circuit screen keys used to navigate between ui/ modules.
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/kotlin.module-template.yaml
+  - //templates/metro.module-template.yaml
+
+dependencies:
+  - $libs.circuit.serialization: exported
+
+settings:
+  kotlin:
+    serialization: enabled
+    # Metro generates the @CircuitSerializable code, so it runs before kotlinx.serialization.
+    freeCompilerArgs: [ "-Xcompiler-plugin-order=dev.zacsweers.metro.compiler>org.jetbrains.kotlinx.serialization" ]
