@@ -14,6 +14,7 @@ modules:
   - ./domain/domain-routine
   - ./domain/domain-schedule
   - ./iosApp
+  - ./network
   - ./shared
   - ./ui/onboarding
   - ./ui/schedule

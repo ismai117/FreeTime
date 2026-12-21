@@ -30,7 +30,7 @@ internal class GoalRepositoryImpl(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Unit
+            // Loading early is only a speed-up; read() falls back to text matching if the model can't load.
         }
     }
 }

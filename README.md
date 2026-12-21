@@ -55,10 +55,9 @@ helps me fit in the things I want to do, not just the things I have to do.
 > setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week and
 > plans are saved on the device.
 >
-> **"Plan for me" can now use AI that runs on your phone** to understand what you type in
-> your own words. The app can't download the AI model yet, so for now it has to be put on
-> the phone by hand (see [Trying the AI](#trying-the-ai)). Without it, "Plan for me" still
-> works, using simple text matching.
+> **"Plan for me" can use AI that runs on your phone** to understand what you type in your
+> own words. Get it from Settings when you want it, and remove it to free the space.
+> Without it, "Plan for me" still works, using simple text matching.
 
 ---
 
@@ -106,10 +105,14 @@ At the bottom of the schedule there's a box that asks *"What do you want time fo
 
 A small AI model on your phone works out what you mean: the activity, how often and how
 long. FreeTime then does the planning itself, so the suggestions always fit your real free
-time. Nothing you type leaves the phone. Without the model, it understands simpler phrases
-like "3 times a week" or "3 hours a week".
+time. Nothing you type leaves the phone.
 
-Don't want it? Turn **Plan for me** off in Settings and it disappears from the schedule.
+The AI is optional. In Settings, under **AI for Plan for me**, tap **Download** to get it
+(1.3 to 2.8 GB, depending on your phone), and **Remove** to delete it and free the space. A
+download that gets interrupted carries on where it stopped. Without the AI, "Plan for me"
+understands simpler phrases like "3 times a week" or "3 hours a week".
+
+Don't want "Plan for me" at all? Turn it off in Settings and it disappears from the schedule.
 
 Plans change, so tap a plan and choose **"Can't make it"**. FreeTime finds another day
 when the same time is free. If the plan repeats weekly, only this week moves.
@@ -132,6 +135,7 @@ Every screen comes in light and dark. Switch between them in Settings.
 | **Suggested sessions, before anything is added** | <img src="docs/screenshots/suggestions-light.png" width="260"> | <img src="docs/screenshots/suggestions-dark.png" width="260"> |
 | **Jump to any date** | <img src="docs/screenshots/date-picker-light.png" width="260"> | <img src="docs/screenshots/date-picker-dark.png" width="260"> |
 | **Settings** | <img src="docs/screenshots/settings-light.png" width="260"> | <img src="docs/screenshots/settings-dark.png" width="260"> |
+| **Getting the AI, in Settings** | <img src="docs/screenshots/get-ai-light.png" width="260"> | <img src="docs/screenshots/get-ai-dark.png" width="260"> |
 
 ---
 
@@ -144,8 +148,7 @@ in at the cost of keeping the app simple.
 
 - [x] **Understand what you ask for in your own words,** with an AI model that runs on
       the phone, so your schedule never leaves the device.
-- [ ] **Download the AI model in the app,** once, from Settings, so it works without any
-      setup.
+- [x] **Get the AI model from Settings,** and remove it again to free the space.
 - [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
       evening to the weekend" or "I'm away Friday, rework my week".
 
@@ -177,8 +180,10 @@ in at the cost of keeping the app simple.
 - **AI on the phone** with [Llamatik](https://github.com/llamatik/Llamatik), which runs
   open models like [Gemma 4](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF) on the
   device.
+- **[Ktor](https://ktor.io)** to download the AI model.
 - **Everything stays on your phone.** Your week, your plans and what you type into
-  "Plan for me" are kept on the device, and nothing is sent anywhere.
+  "Plan for me" are kept on the device, and nothing is sent anywhere. The only thing
+  FreeTime ever downloads is the AI model, and only when you ask for it.
 
 ## Running it
 
@@ -193,18 +198,8 @@ first time you run it.
 
 You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
 
-### Trying the AI
+### Which AI model
 
-Until the app can download it, put the model on the phone yourself. Gemma 4 E2B gave the
-best answers in testing; it's a 2.8 GB download and the phone needs about 8 GB of memory.
-For phones with less, Qwen 3.5 2B is lighter (1.3 GB) but less accurate.
-
-On Android, with the app installed and a phone or emulator connected:
-
-```sh
-curl -L -o model.gguf https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf
-adb exec-in run-as org.freetime sh -c 'mkdir -p no_backup && cat > no_backup/freetime-model.gguf' < model.gguf
-```
-
-On iOS, the app looks for `freetime-model.gguf` in its Application Support folder. This
-hasn't been tried on an iPhone yet.
+FreeTime picks the model that suits the phone. Phones with 8 GB of memory or more get
+Gemma 4 E2B (2.8 GB), which gave the best answers in testing. Smaller phones get Qwen 3.5 2B
+(1.3 GB), which is lighter but less accurate.

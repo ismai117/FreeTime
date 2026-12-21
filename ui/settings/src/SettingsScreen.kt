@@ -34,6 +34,7 @@ import org.freetime.designsystem.FtText
 import org.freetime.designsystem.FtTextButton
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.bleed
+import org.freetime.ui.settings.components.AiModelRow
 
 @CircuitInject(SettingsScreenKey::class, AppScope::class)
 @Composable
@@ -120,6 +121,10 @@ fun SettingsScreen(
                     )
                 }
                 FtSwitch(checked = state.planForMe)
+            }
+
+            state.aiModel?.let { model ->
+                AiModelRow(model, onAction = { sink(SettingsEvent.AiModel(it)) })
             }
 
             FtTextButton(
