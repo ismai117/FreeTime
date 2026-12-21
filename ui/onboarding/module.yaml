@@ -4,3 +4,6 @@ product:
 
 apply:
   - //templates/ui.module-template.yaml
+
+dependencies:
+  - //domain/domain-routine

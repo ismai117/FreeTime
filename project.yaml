@@ -2,6 +2,13 @@ modules:
   - ./androidApp
   - ./core/circuit
   - ./core/screenkeys
+  - ./data/data-appearance
+  - ./data/data-routine
+  - ./data/data-schedule
+  - ./designsystem
+  - ./domain/domain-appearance
+  - ./domain/domain-routine
+  - ./domain/domain-schedule
   - ./iosApp
   - ./shared
   - ./ui/onboarding

@@ -1,0 +1,7 @@
+# A domain/ module: models and repository interfaces, with no platform or storage code.
+apply:
+  - //templates/kotlin.module-template.yaml
+  - //templates/metro.module-template.yaml
+
+dependencies:
+  - $libs.kotlinx.coroutines.core: exported

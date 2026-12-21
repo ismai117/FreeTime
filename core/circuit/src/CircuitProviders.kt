@@ -12,19 +12,11 @@ import dev.zacsweers.metro.Multibinds
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 
-/**
- * Builds the app's [Circuit] from everything the ui modules contribute.
- *
- * Metro generates a presenter and UI factory for each `@CircuitInject` function, and a
- * serializer registration for each `@CircuitSerializable` screen key, and collects them into
- * the sets below.
- */
 @ContributesTo(AppScope::class)
 interface CircuitProviders {
     @Multibinds
     fun circuitSerializerRegistrations(): Set<CircuitSerializerRegistration>
 
-    /** Saves the back stack with kotlinx.serialization, so it survives process death on Android. */
     @Provides
     fun provideCircuitSaver(
         registrations: Set<CircuitSerializerRegistration>,

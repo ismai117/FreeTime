@@ -11,12 +11,18 @@ apply:
 dependencies:
   - //core/circuit: exported
   - //core/screenkeys: exported
+  - //designsystem: exported
+  - //data/data-appearance
+  - //data/data-routine
+  - //data/data-schedule
+  - //domain/domain-appearance: exported
+  - //domain/domain-routine: exported
+  - //domain/domain-schedule: exported
   - //ui/onboarding
   - //ui/schedule
   - //ui/settings
   - $compose.runtime
   - $compose.foundation
-  - $compose.material3
   - $compose.ui
   - $compose.hotReload.runtimeApi
 

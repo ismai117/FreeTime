@@ -1,18 +1,36 @@
 package org.freetime.ui.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import appearance.model.ThemeMode
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import org.freetime.core.screenkeys.SettingsScreenKey
+import org.freetime.designsystem.FtIconButton
+import org.freetime.designsystem.FtIcons
+import org.freetime.designsystem.FtListRow
+import org.freetime.designsystem.FtSegmentedControl
+import org.freetime.designsystem.FtText
+import org.freetime.designsystem.FtTextButton
+import org.freetime.designsystem.FtTheme
+import org.freetime.designsystem.bleed
 
 @CircuitInject(SettingsScreenKey::class, AppScope::class)
 @Composable
@@ -21,25 +39,62 @@ fun SettingsScreen(
     state: SettingsState,
 ) {
     val sink = state.eventSink
+    val colors = FtTheme.colors
 
     Column(
         modifier = modifier
             .fillMaxSize()
+            .background(colors.background)
             .safeDrawingPadding()
-            .padding(horizontal = 8.dp, vertical = 12.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
-        TextButton(onClick = { sink(SettingsEvent.NavigateBack) }) {
-            Text("Back")
+        Row(
+            modifier = Modifier.bleed(start = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FtIconButton(FtIcons.ArrowBack, "Back to schedule", onClick = { sink(SettingsEvent.NavigateBack) })
+            FtText(
+                text = "Settings",
+                style = FtTheme.typography.title,
+                modifier = Modifier.semantics { heading() },
+            )
         }
 
-        Text(
-            text = "Settings",
-            style = MaterialTheme.typography.headlineSmall,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-        )
+        Column(Modifier.padding(top = 8.dp)) {
+            state.rows.forEach { row ->
+                FtListRow(
+                    title = row.title,
+                    subtitle = row.value,
+                    onClick = { sink(SettingsEvent.OpenSetupStep(row.step)) },
+                )
+            }
 
-        TextButton(onClick = { sink(SettingsEvent.RestartSetup) }) {
-            Text("Go through setup again")
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 76.dp)
+                    .drawBehind {
+                        val y = size.height - 0.5.dp.toPx()
+                        drawLine(colors.line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                    },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FtText("Appearance")
+                FtSegmentedControl(
+                    options = listOf("Light", "Dark"),
+                    selectedIndex = if (state.themeMode == ThemeMode.DARK) 1 else 0,
+                    onSelect = { sink(SettingsEvent.SetThemeMode(if (it == 1) ThemeMode.DARK else ThemeMode.LIGHT)) },
+                    segmentWidth = 72.dp,
+                )
+            }
+
+            FtTextButton(
+                text = "Go through setup again",
+                onClick = { sink(SettingsEvent.RestartSetup) },
+                height = 60.dp,
+            )
         }
     }
 }

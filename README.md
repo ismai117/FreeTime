@@ -6,9 +6,10 @@ Most calendars show you what you're busy with. FreeTime does the opposite: tell 
 when you work, sleep and do your weekly routine, and it shows you the time that's actually
 yours, then helps you fill it with the things you keep saying you'll get round to.
 
-> **Status: early days.** The app is designed and the architecture is in place: the
-> onboarding, schedule and settings screens exist and you can navigate between them, but
-> they are placeholders. The screens below describe what's being built.
+> **Status: early days.** Every screen from the design is built and you can use the whole
+> flow: setup, the schedule, adding and moving plans, "Plan for me" and settings. Everything
+> is kept in memory for now, so it resets when the app restarts, and "Plan for me" uses
+> simple text matching instead of a real AI agent.
 
 ---
 
@@ -129,18 +130,41 @@ configurations there.
 
 ```
 FreeTime/
-├── androidApp/          Android app: creates the dependency graph and shows the App
-├── iosApp/              iOS app: the same, for iOS
-├── shared/              The dependency graph (AppGraph) and the top-level App composable
+├── androidApp/              Android app: creates the dependency graph and shows the App
+├── iosApp/                  iOS app: the same, for iOS
+├── shared/                  The dependency graph (AppGraph) and the top-level App
 ├── core/
-│   ├── circuit/         Builds the Circuit instance and the navigation host
-│   └── screenkeys/      The screen keys used to navigate: OnboardingScreenKey, ...
+│   ├── circuit/             Builds the Circuit instance and the navigation host
+│   └── screenkeys/          The screen keys used to navigate: OnboardingScreenKey, ...
+├── designsystem/            Theme (colours, Geist type, icons) and the components shared by screens
+├── domain/
+│   ├── domain-appearance/   model/ThemeMode, repository/AppearanceRepository
+│   ├── domain-routine/      model/Routine (work, sleep, fixed routine, ideas), repository/RoutineRepository
+│   └── domain-schedule/     model/Plan, the day timeline and "Plan for me", repository/PlanRepository
+├── data/
+│   ├── data-appearance/     AppearanceRepositoryImpl
+│   ├── data-routine/        RoutineRepositoryImpl
+│   └── data-schedule/       PlanRepositoryImpl
 ├── ui/
-│   ├── onboarding/      Set up once: work, sleep, fixed routine, ideas
-│   ├── schedule/        The day-by-day schedule
-│   └── settings/        Settings
-└── templates/           Shared module settings (Kotlin, Compose, Metro, ui modules)
+│   ├── onboarding/          Set up once: work, sleep, fixed routine, ideas
+│   ├── schedule/            The day-by-day schedule, date picker, plan sheet, "Plan for me"
+│   └── settings/            Settings
+└── templates/               Shared module settings (Kotlin, Compose, Metro, domain, data, ui)
 ```
+
+### Design system
+
+`designsystem/` only holds what more than one screen uses. Components a single screen uses
+stay in that screen's `components/` folder. Every design-system component starts with `Ft`
+(`FtText`, `FtPrimaryButton`, `FtChip`, `FtTextField`, `FtIcon`, `FtTheme`, ...), the same
+way Google's Now in Android uses `Nia`. That way a Material `TextField` and ours can never
+be mixed up. Modifiers like `pressable()`, `bleed()` and `enterFrom()` have no prefix.
+
+### Domain and data
+
+Each feature has a `domain/domain-<feature>` module, with its `model` and `repository`
+(interface) packages, and a `data/data-<feature>` module with the repository implementation,
+bound with Metro's `@ContributesBinding`. The data modules keep everything in memory for now.
 
 | File | What it is |
 | --- | --- |

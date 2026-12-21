@@ -1,6 +1,8 @@
 [versions]
 androidx-activity = "1.13.0"
 circuit = "0.40.0"
+coroutines = "1.11.0"
+datetime = "0.8.0"
 metro = "1.6.1"
 
 [libraries]
@@ -10,6 +12,9 @@ circuit-foundation = { module = "com.slack.circuit:circuit-foundation", version.
 circuit-serialization = { module = "com.slack.circuit:circuit-serialization", version.ref = "circuit" }
 circuit-codegen-annotations = { module = "com.slack.circuit:circuit-codegen-annotations", version.ref = "circuit" }
 circuit-gesture-navigation = { module = "com.slack.circuit:circuitx-gesture-navigation", version.ref = "circuit" }
+
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 
 metro-compiler = { module = "dev.zacsweers.metro:compiler", version.ref = "metro" }
 metro-runtime = { module = "dev.zacsweers.metro:runtime", version.ref = "metro" }

@@ -1,0 +1,21 @@
+# Theme (colours, Geist type) and the components more than one screen uses.
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/compose.module-template.yaml
+
+dependencies:
+  - $compose.runtime: exported
+  - $compose.foundation: exported
+  - $compose.ui: exported
+  - $compose.components.resources
+
+dependencies@android:
+  - $libs.androidx.activity.compose
+
+settings:
+  compose:
+    resources:
+      packageName: org.freetime.designsystem.resources
