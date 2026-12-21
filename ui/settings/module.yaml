@@ -7,5 +7,5 @@ apply:
 
 dependencies:
   - //domain/domain-ai
-  - //domain/domain-appearance
+  - //domain/domain-settings
   - //domain/domain-routine
