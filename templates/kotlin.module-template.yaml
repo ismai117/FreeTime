@@ -3,3 +3,6 @@
 settings:
   kotlin:
     version: 2.5.0
+  # Llamatik (data/data-ai) needs Android 8.0.
+  android:
+    minSdk: 26

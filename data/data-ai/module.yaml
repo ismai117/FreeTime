@@ -1,0 +1,11 @@
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/data.module-template.yaml
+
+dependencies:
+  - //data/data-common
+  - //domain/domain-ai
+  - $libs.llamatik.core

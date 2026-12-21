@@ -8,4 +8,6 @@ apply:
 dependencies:
   - //data/data-common
   - //data/database
+  - //domain/domain-ai
   - //domain/domain-schedule
+  - $libs.kotlinx.serialization.json

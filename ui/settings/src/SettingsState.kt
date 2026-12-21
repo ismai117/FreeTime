@@ -6,6 +6,7 @@ import com.slack.circuit.runtime.CircuitUiState
 data class SettingsState(
     val rows: List<SettingsRow>,
     val themeMode: ThemeMode,
+    val planForMe: Boolean,
     val eventSink: (SettingsEvent) -> Unit,
 ) : CircuitUiState
 

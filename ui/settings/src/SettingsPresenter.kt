@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import ai.repository.AiSettingsRepository
 import appearance.model.ThemeMode
 import appearance.repository.AppearanceRepository
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -22,20 +23,25 @@ fun SettingsPresenter(
     navigator: Navigator,
     routineRepository: RoutineRepository,
     appearanceRepository: AppearanceRepository,
+    aiSettingsRepository: AiSettingsRepository,
 ): SettingsState {
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val chosenTheme = appearanceRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
+    val planForMe = aiSettingsRepository.planForMeEnabled.collectAsState().value ?: true
     val systemDark = isSystemInDarkTheme()
     val rows = remember(routine) { settingsRows(routine) }
 
     return SettingsState(
         rows = rows,
         themeMode = if (chosenTheme == ThemeMode.SYSTEM) if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT else chosenTheme,
+        planForMe = planForMe,
     ) { event ->
         when (event) {
             is SettingsEvent.OpenSetupStep -> navigator.goTo(OnboardingScreenKey(event.step, fromSettings = true))
 
             is SettingsEvent.SetThemeMode -> appearanceRepository.setThemeMode(event.mode)
+
+            is SettingsEvent.SetPlanForMe -> aiSettingsRepository.setPlanForMeEnabled(event.enabled)
 
             SettingsEvent.RestartSetup -> navigator.goTo(OnboardingScreenKey())
 

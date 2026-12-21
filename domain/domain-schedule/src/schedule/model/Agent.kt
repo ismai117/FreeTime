@@ -37,6 +37,8 @@ data class MoveProposal(
 
 data class Goal(val name: String, val sessions: Int, val duration: Int, val byHours: Boolean)
 
+private const val MAX_GOAL_NAME = 40
+
 private val hoursPattern = Regex("""(\d+(?:\.\d+)?)\s*h""", RegexOption.IGNORE_CASE)
 private val timesPattern = Regex("""(\d+|once|twice)\s*(?:x|times|a week|sessions)?""", RegexOption.IGNORE_CASE)
 private val leadIn = Regex("""^i\s+(want|would like)\s+to\s+""", RegexOption.IGNORE_CASE)
@@ -56,14 +58,14 @@ fun readGoal(text: String): Goal {
         }
         else -> 2
     }.coerceIn(1, 5)
-    val name = t.replace(leadIn, "").replace(frequency, "").trim().ifEmpty { t }
+    val name = t.replace(leadIn, "").replace(frequency, "").trim().ifEmpty { t }.take(MAX_GOAL_NAME).trim()
     val duration = if (total > 0) maxOf(30, (total / sessions / 15).roundToInt() * 15) else 60
     return Goal(name.replaceFirstChar { it.uppercase() }, sessions, duration, byHours = hours != null)
 }
 
-fun Week.propose(text: String, today: LocalDate): GoalProposal {
-    val goal = readGoal(text)
+fun Week.propose(text: String, today: LocalDate): GoalProposal = propose(readGoal(text), today)
 
+fun Week.propose(goal: Goal, today: LocalDate): GoalProposal {
     class Open(val date: LocalDate, val busy: Boolean, val start: Int)
 
     val open = (1..7).mapNotNull { o ->

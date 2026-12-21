@@ -8,6 +8,8 @@ sealed interface SettingsEvent : CircuitUiEvent {
 
     data class SetThemeMode(val mode: ThemeMode) : SettingsEvent
 
+    data class SetPlanForMe(val enabled: Boolean) : SettingsEvent
+
     data object RestartSetup : SettingsEvent
 
     data object NavigateBack : SettingsEvent

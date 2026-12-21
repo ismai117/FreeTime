@@ -85,7 +85,7 @@ fun ScheduleScreen(
                 BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
                 MoveCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
             }
-            else -> {
+            else -> if (state.planForMe) {
                 BottomFade(132.dp, solidFraction = 0.52f, modifier = Modifier.align(Alignment.BottomCenter))
                 AskBar(onClick = { sink(ScheduleEvent.OpenGoal) }, modifier = Modifier.align(Alignment.BottomCenter))
             }
