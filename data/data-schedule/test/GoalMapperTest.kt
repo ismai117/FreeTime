@@ -1,9 +1,9 @@
 package schedule.mapper
 
+import schedule.model.Goal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import schedule.model.Goal
 
 class GoalMapperTest {
     private fun json(activity: String, times: Any? = null, minutes: Any? = null, hours: Any? = null) =

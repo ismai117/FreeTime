@@ -70,7 +70,11 @@ fun DatePickerCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 FtText(
-                    text = if (picker.showMonths) "${picker.year}" else "${MONTH_NAMES[picker.month - 1]} ${picker.year}",
+                    text = if (picker.showMonths) {
+                        "${picker.year}"
+                    } else {
+                        "${MONTH_NAMES[picker.month - 1]} ${picker.year}"
+                    },
                     style = FtTheme.typography.headline,
                 )
                 FtIcon(FtIcons.ChevronDown)
@@ -161,7 +165,16 @@ private fun MonthGrid(picker: ScheduleOverlay.DatePicker, sink: (ScheduleEvent) 
                         modifier = Modifier
                             .weight(1f)
                             .height(52.dp)
-                            .background(if (month == picker.month) colors.track else colors.surface, RoundedCornerShape(12.dp))
+                            .background(
+                                if (month ==
+                                    picker.month
+                                ) {
+                                    colors.track
+                                } else {
+                                    colors.surface
+                                },
+                                RoundedCornerShape(12.dp),
+                            )
                             .pressable(onClick = { sink(ScheduleEvent.PickMonth(month)) }),
                         contentAlignment = Alignment.Center,
                     ) {

@@ -1,5 +1,6 @@
 package org.freetime.ui.schedule
 
+import ai.repository.AiSettingsRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -7,14 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
-import kotlin.math.abs
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -27,7 +27,6 @@ import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
 import org.freetime.designsystem.TimeField
 import org.freetime.ui.schedule.components.AgendaUi
-import ai.repository.AiSettingsRepository
 import routine.model.Routine
 import routine.model.TimeRange
 import routine.model.clock
@@ -49,6 +48,7 @@ import schedule.model.propose
 import schedule.model.timeline
 import schedule.repository.GoalRepository
 import schedule.repository.PlanRepository
+import kotlin.math.abs
 
 private val GOAL_EXAMPLES = listOf("Muay Thai, 3 times a week", "Learn to code, 3 hours a week", "Read twice a week")
 
@@ -183,15 +183,22 @@ fun SchedulePresenter(
 
             ScheduleEvent.Close -> close()
 
-            ScheduleEvent.OpenDatePicker -> mode = Mode.PickingDate(visibleDate.year, visibleDate.month.number, showMonths = false)
+            ScheduleEvent.OpenDatePicker ->
+                mode =
+                    Mode.PickingDate(visibleDate.year, visibleDate.month.number, showMonths = false)
 
-            ScheduleEvent.ToggleMonths -> (mode as? Mode.PickingDate)?.let { mode = it.copy(showMonths = !it.showMonths) }
+            ScheduleEvent.ToggleMonths -> (mode as? Mode.PickingDate)?.let {
+                mode = it.copy(showMonths = !it.showMonths)
+            }
 
             ScheduleEvent.PickerBack -> (mode as? Mode.PickingDate)?.let { mode = it.shifted(-1) }
 
             ScheduleEvent.PickerForward -> (mode as? Mode.PickingDate)?.let { mode = it.shifted(1) }
 
-            is ScheduleEvent.PickMonth -> (mode as? Mode.PickingDate)?.let { mode = it.copy(month = event.month, showMonths = false) }
+            is ScheduleEvent.PickMonth -> (mode as? Mode.PickingDate)?.let {
+                mode =
+                    it.copy(month = event.month, showMonths = false)
+            }
 
             is ScheduleEvent.PickDate -> {
                 close()
@@ -212,12 +219,28 @@ fun SchedulePresenter(
 
             is ScheduleEvent.DraftNameChanged -> editing { it.copy(draft = it.draft.copy(name = event.name)) }
 
-            is ScheduleEvent.SelectDraftField -> editing { it.copy(field = if (it.field == event.field) null else event.field) }
+            is ScheduleEvent.SelectDraftField -> editing {
+                it.copy(
+                    field = if (it.field ==
+                        event.field
+                    ) {
+                        null
+                    } else {
+                        event.field
+                    },
+                )
+            }
 
             is ScheduleEvent.ChangeDraftTime -> editing {
                 val d = it.draft
                 val range = TimeRange(d.start, d.start + d.duration).let { r ->
-                    if (event.field == TimeField.Start) r.withStart(event.minutes, keepDuration = true) else r.withEnd(event.minutes)
+                    if (event.field ==
+                        TimeField.Start
+                    ) {
+                        r.withStart(event.minutes, keepDuration = true)
+                    } else {
+                        r.withEnd(event.minutes)
+                    }
                 }
                 it.copy(draft = d.copy(start = range.start, duration = range.duration))
             }

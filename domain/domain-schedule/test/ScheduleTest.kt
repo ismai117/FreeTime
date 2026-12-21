@@ -1,11 +1,11 @@
 package schedule.model
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import routine.model.Routine
 import routine.model.WorkHours
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ScheduleTest {
     private val monday = LocalDate(2026, 12, 21)

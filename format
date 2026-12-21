@@ -1,0 +1,17 @@
+#!/bin/sh
+# Formats all Kotlin sources with ktlint. Pass --check to only report (for CI).
+#
+# Covers src, the platform folders (src@android, src@ios) and test. build/ is left out: it holds
+# generated code we don't own.
+set -e
+
+if ! command -v ktlint >/dev/null 2>&1; then
+  echo "ktlint not found. Install it with: brew install ktlint" >&2
+  exit 1
+fi
+
+if [ "$1" = "--check" ]; then
+  exec ktlint "**/src*/**/*.kt" "**/test/**/*.kt" "!build/**"
+else
+  exec ktlint --format "**/src*/**/*.kt" "**/test/**/*.kt" "!build/**"
+fi

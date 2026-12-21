@@ -74,7 +74,13 @@ data class AgendaUi(
             isToday = isToday,
             isPast = date < today,
             weekRange = if (date.dayOfWeek.ordinal == 0) {
-                "${date.day}${if (date.month == weekEnd.month) "" else " ${month(date)}"} – ${weekEnd.day} ${month(weekEnd)}"
+                "${date.day}${if (date.month == weekEnd.month) {
+                    ""
+                } else {
+                    " ${month(
+                        date,
+                    )}"
+                }} – ${weekEnd.day} ${month(weekEnd)}"
             } else {
                 null
             },
@@ -198,7 +204,9 @@ private fun AgendaRowItem(
     val base = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(shape)
     when (row.kind) {
         SlotKind.Work -> Block(row, base.background(colors.workBackground), colors.workText, colors.workText)
+
         SlotKind.Fixed -> Block(row, base.background(colors.fixedBackground), colors.fixedText, colors.fixedText)
+
         SlotKind.Plan -> Block(
             row = row,
             modifier = base
@@ -207,6 +215,7 @@ private fun AgendaRowItem(
             nameColor = colors.onSun,
             timeColor = colors.onSun,
         )
+
         SlotKind.Moved -> Block(
             row = row,
             modifier = base.background(colors.track),
@@ -214,6 +223,7 @@ private fun AgendaRowItem(
             timeColor = colors.muted,
             strike = true,
         )
+
         SlotKind.Free -> Row(
             modifier = base
                 .background(colors.tint)
@@ -221,7 +231,10 @@ private fun AgendaRowItem(
                     onClick = { sink(ScheduleEvent.TapFreeTime(date, row.start, row.end)) },
                     onClickLabel = "Add something",
                 )
-                .semantics(mergeDescendants = true) { contentDescription = "${row.length} free from ${clock(row.start)}. Add something" }
+                .semantics(mergeDescendants = true) {
+                    contentDescription =
+                        "${row.length} free from ${clock(row.start)}. Add something"
+                }
                 .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -236,6 +249,7 @@ private fun AgendaRowItem(
             }
             FtText(row.time, style = FtTheme.typography.label, color = colors.muted)
         }
+
         SlotKind.Suggested -> Row(
             modifier = base
                 .border(1.5.dp, colors.sun, shape)
@@ -262,6 +276,7 @@ private fun AgendaRowItem(
                 }
             }
         }
+
         SlotKind.Quiet -> Unit
     }
 }

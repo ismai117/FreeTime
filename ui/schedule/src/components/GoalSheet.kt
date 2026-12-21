@@ -46,7 +46,9 @@ fun GoalSheet(
                 style = FtTheme.typography.title,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            FtIconButton(FtIcons.Close, "Close", onClick = { sink(ScheduleEvent.Close) }, modifier = Modifier.bleed(end = 12.dp))
+            FtIconButton(FtIcons.Close, "Close", onClick = {
+                sink(ScheduleEvent.Close)
+            }, modifier = Modifier.bleed(end = 12.dp))
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -78,7 +80,9 @@ fun GoalSheet(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FtPrimaryButton(if (goal.finding) "Finding time…" else "Find time", onClick = { sink(ScheduleEvent.FindTime) }, modifier = Modifier.fillMaxWidth())
+            FtPrimaryButton(if (goal.finding) "Finding time…" else "Find time", onClick = {
+                sink(ScheduleEvent.FindTime)
+            }, modifier = Modifier.fillMaxWidth())
             FtText(
                 text = "Nothing is added until you say yes.",
                 style = FtTheme.typography.label,

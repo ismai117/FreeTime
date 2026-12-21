@@ -1,9 +1,9 @@
 package schedule.model
 
-import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 object Now {
     private fun local() = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())

@@ -1,10 +1,10 @@
 package routine.mapper
 
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import routine.model.FixedItem
 import routine.model.Routine
 import routine.model.WorkHours
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class RoutineMapperTest {
     @Test
