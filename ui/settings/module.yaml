@@ -6,5 +6,6 @@ apply:
   - //templates/ui.module-template.yaml
 
 dependencies:
+  - //domain/domain-ai
   - //domain/domain-appearance
   - //domain/domain-routine

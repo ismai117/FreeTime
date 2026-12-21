@@ -55,9 +55,9 @@ helps me fit in the things I want to do, not just the things I have to do.
 > setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week and
 > plans are saved on the device.
 >
-> **The AI behind "Plan for me" isn't built yet.** Today it reads what you type with simple
-> text matching and places sessions with fixed rules. See the [To do](#to-do) list for
-> what's next.
+> **"Plan for me" can use AI that runs on your phone** to understand what you type in your
+> own words. Get it from Settings when you want it, and remove it to free the space.
+> Without it, "Plan for me" still works, using simple text matching.
 
 ---
 
@@ -89,22 +89,30 @@ Tap a free slot to add something. Pick one of your ideas or type your own, set t
 and choose whether it repeats every week. FreeTime tells you if the plan would overlap
 with something else.
 
-You can also jump to any date, change your setup in Settings, and switch between light
-and dark mode.
+You can also jump to any date, change your setup in Settings, switch between light and
+dark mode, and turn "Plan for me" off if you don't want it.
 
 ### 3. Plan for me
 
 At the bottom of the schedule there's a box that asks *"What do you want time for?"*
 
-- Say what you want in plain words, like **"Muay Thai, 3 times a week"** or **"Learn to code, 3 hours a week"**.
+- Say what you want in your own words, like **"Muay Thai three times a week, an hour and a
+  half"** or **"I want to read more, maybe 30 min most evenings"**.
 - FreeTime suggests sessions, using only real free slots and preferring days with nothing
   else planned. You see them on the schedule before anything is added, and you can drop
   any you don't want.
 - **Nothing is added until you say yes.**
 
-For now, "Plan for me" understands a few patterns, such as "3 hours a week", "3 times a
-week" or "twice a week". Replacing this with a real AI agent is at the top of the
-[To do](#to-do) list.
+A small AI model on your phone works out what you mean: the activity, how often and how
+long. FreeTime then does the planning itself, so the suggestions always fit your real free
+time. Nothing you type leaves the phone.
+
+The AI is optional. In Settings, under **AI for Plan for me**, tap **Download** to get it
+(1.3 to 2.8 GB, depending on your phone), and **Remove** to delete it and free the space. A
+download that gets interrupted carries on where it stopped. Without the AI, "Plan for me"
+understands simpler phrases like "3 times a week" or "3 hours a week".
+
+Don't want "Plan for me" at all? Turn it off in Settings and it disappears from the schedule.
 
 Plans change, so tap a plan and choose **"Can't make it"**. FreeTime finds another day
 when the same time is free. If the plan repeats weekly, only this week moves.
@@ -127,6 +135,7 @@ Every screen comes in light and dark. Switch between them in Settings.
 | **Suggested sessions, before anything is added** | <img src="docs/screenshots/suggestions-light.png" width="260"> | <img src="docs/screenshots/suggestions-dark.png" width="260"> |
 | **Jump to any date** | <img src="docs/screenshots/date-picker-light.png" width="260"> | <img src="docs/screenshots/date-picker-dark.png" width="260"> |
 | **Settings** | <img src="docs/screenshots/settings-light.png" width="260"> | <img src="docs/screenshots/settings-dark.png" width="260"> |
+| **Getting the AI, in Settings** | <img src="docs/screenshots/get-ai-light.png" width="260"> | <img src="docs/screenshots/get-ai-dark.png" width="260"> |
 
 ---
 
@@ -137,10 +146,9 @@ in at the cost of keeping the app simple.
 
 ### AI
 
-- [ ] **Make "Plan for me" a real AI agent.** Swap the text matching for an agent that
-      understands what you ask for in your own words and plans around your actual week.
-- [ ] **Run it on a local LLM.** Run the model on the phone, so your schedule never
-      leaves the device.
+- [x] **Understand what you ask for in your own words,** with an AI model that runs on
+      the phone, so your schedule never leaves the device.
+- [x] **Get the AI model from Settings,** and remove it again to free the space.
 - [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
       evening to the weekend" or "I'm away Friday, rework my week".
 
@@ -169,8 +177,13 @@ in at the cost of keeping the app simple.
 - **Android and iOS** from one codebase, using
   [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) and
   [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
-- **Everything stays on your phone.** Your week and plans are saved on the device, and
-  nothing is sent anywhere.
+- **AI on the phone** with [Llamatik](https://github.com/llamatik/Llamatik), which runs
+  open models like [Gemma 4](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF) on the
+  device.
+- **[Ktor](https://ktor.io)** to download the AI model.
+- **Everything stays on your phone.** Your week, your plans and what you type into
+  "Plan for me" are kept on the device, and nothing is sent anywhere. The only thing
+  FreeTime ever downloads is the AI model, and only when you ask for it.
 
 ## Running it
 
@@ -184,3 +197,9 @@ first time you run it.
 ```
 
 You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
+
+### Which AI model
+
+FreeTime picks the model that suits the phone. Phones with 8 GB of memory or more get
+Gemma 4 E2B (2.8 GB), which gave the best answers in testing. Smaller phones get Qwen 3.5 2B
+(1.3 GB), which is lighter but less accurate.

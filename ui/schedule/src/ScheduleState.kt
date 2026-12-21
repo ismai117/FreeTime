@@ -10,6 +10,7 @@ data class ScheduleState(
     val monthTitle: String,
     val scrollRequest: ScrollRequest?,
     val overlay: ScheduleOverlay,
+    val planForMe: Boolean,
     val eventSink: (ScheduleEvent) -> Unit,
 ) : CircuitUiState
 
@@ -46,6 +47,7 @@ sealed interface ScheduleOverlay {
     data class Goal(
         val text: String,
         val examples: List<String>,
+        val finding: Boolean,
     ) : ScheduleOverlay
 
     data class Review(

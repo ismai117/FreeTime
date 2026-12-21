@@ -22,6 +22,7 @@ import org.freetime.designsystem.FtChipRow
 import org.freetime.designsystem.FtIconButton
 import org.freetime.designsystem.FtIcons
 import org.freetime.designsystem.FtPrimaryButton
+import org.freetime.designsystem.FtSwitch
 import org.freetime.designsystem.FtText
 import org.freetime.designsystem.FtTextButton
 import org.freetime.designsystem.FtTextField

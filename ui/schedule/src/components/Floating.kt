@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -17,7 +15,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import org.freetime.designsystem.FtColors
 import org.freetime.designsystem.FtText
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.pressable
@@ -49,22 +46,5 @@ fun FtSecondaryButton(
         contentAlignment = Alignment.Center,
     ) {
         FtText(text, style = FtTheme.typography.bodyMedium)
-    }
-}
-
-@Composable
-fun FtSwitch(checked: Boolean, modifier: Modifier = Modifier) {
-    val colors = FtTheme.colors
-    Box(
-        modifier = modifier
-            .size(width = 44.dp, height = 26.dp)
-            .background(if (checked) colors.sun else colors.off, RoundedCornerShape(13.dp)),
-    ) {
-        Box(
-            Modifier
-                .offset(x = if (checked) 21.dp else 3.dp, y = 3.dp)
-                .size(20.dp)
-                .background(if (checked) FtColors.Ink else Color.White, CircleShape),
-        )
     }
 }

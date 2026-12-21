@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -27,10 +29,12 @@ import org.freetime.designsystem.FtIconButton
 import org.freetime.designsystem.FtIcons
 import org.freetime.designsystem.FtListRow
 import org.freetime.designsystem.FtSegmentedControl
+import org.freetime.designsystem.FtSwitch
 import org.freetime.designsystem.FtText
 import org.freetime.designsystem.FtTextButton
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.bleed
+import org.freetime.ui.settings.components.AiModelRow
 
 @CircuitInject(SettingsScreenKey::class, AppScope::class)
 @Composable
@@ -90,8 +94,41 @@ fun SettingsScreen(
                 )
             }
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 76.dp)
+                    .toggleable(
+                        value = state.planForMe,
+                        role = Role.Switch,
+                        interactionSource = null,
+                        indication = null,
+                        onValueChange = { sink(SettingsEvent.SetPlanForMe(it)) },
+                    )
+                    .drawBehind {
+                        val y = size.height - 0.5.dp.toPx()
+                        drawLine(colors.line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.dp.toPx())
+                    },
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    FtText("Plan for me")
+                    FtText(
+                        text = "Suggests free times for what you want to do",
+                        style = FtTheme.typography.label,
+                        color = colors.muted,
+                    )
+                }
+                FtSwitch(checked = state.planForMe)
+            }
+
+            state.aiModel?.let { model ->
+                AiModelRow(model, onAction = { sink(SettingsEvent.AiModel(it)) })
+            }
+
             FtTextButton(
-                text = "Go through setup again",
+                text = "Onboarding",
                 onClick = { sink(SettingsEvent.RestartSetup) },
                 height = 60.dp,
             )

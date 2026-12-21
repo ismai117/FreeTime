@@ -7,13 +7,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
 import kotlin.math.abs
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -23,6 +27,7 @@ import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
 import org.freetime.designsystem.TimeField
 import org.freetime.ui.schedule.components.AgendaUi
+import ai.repository.AiSettingsRepository
 import routine.model.Routine
 import routine.model.TimeRange
 import routine.model.clock
@@ -42,6 +47,7 @@ import schedule.model.accept
 import schedule.model.findMove
 import schedule.model.propose
 import schedule.model.timeline
+import schedule.repository.GoalRepository
 import schedule.repository.PlanRepository
 
 private val GOAL_EXAMPLES = listOf("Muay Thai, 3 times a week", "Learn to code, 3 hours a week", "Read twice a week")
@@ -73,10 +79,14 @@ fun SchedulePresenter(
     navigator: Navigator,
     routineRepository: RoutineRepository,
     planRepository: PlanRepository,
+    goalRepository: GoalRepository,
+    aiSettingsRepository: AiSettingsRepository,
 ): ScheduleState {
+    val scope = rememberCoroutineScope()
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val plans = planRepository.plans.collectAsState().value ?: emptyList()
     val week = remember(routine, plans) { Week(routine, plans) }
+    val planForMe = aiSettingsRepository.planForMeEnabled.collectAsState().value ?: false
 
     var today by remember { mutableStateOf(Now.date()) }
     var now by remember { mutableIntStateOf(Now.minutes()) }
@@ -92,6 +102,13 @@ fun SchedulePresenter(
     val lastDate = remember(today) { today.plus(DAYS_AHEAD, DateTimeUnit.DAY) }
 
     var mode by rememberRetained { mutableStateOf<Mode>(Mode.Browsing) }
+
+    // Not retained on purpose: if the screen is recreated mid-request the request is gone too,
+    // so the sheet must not come back stuck on "Finding time…".
+    var finding by remember { mutableStateOf(false) }
+    var findJob by remember { mutableStateOf<Job?>(null) }
+    val latestWeek by rememberUpdatedState(week)
+    val latestToday by rememberUpdatedState(today)
     var visibleDate by rememberRetained { mutableStateOf(today) }
     var aim by remember { mutableStateOf<LocalDate?>(null) }
     var scrollRequest by remember { mutableStateOf<ScrollRequest?>(null) }
@@ -107,6 +124,7 @@ fun SchedulePresenter(
     }
 
     fun close() {
+        findJob?.cancel()
         mode = Mode.Browsing
     }
 
@@ -134,7 +152,7 @@ fun SchedulePresenter(
         Mode.Browsing -> ScheduleOverlay.None
         is Mode.PickingDate -> ScheduleOverlay.DatePicker(m.year, m.month, m.showMonths, visibleDate, today)
         is Mode.Editing -> planSheet(m.draft, m.field, week, routine.ideas)
-        is Mode.Asking -> ScheduleOverlay.Goal(m.text, GOAL_EXAMPLES)
+        is Mode.Asking -> ScheduleOverlay.Goal(m.text, GOAL_EXAMPLES, finding = finding)
         is Mode.Reviewing -> review(m.proposal)
         is Mode.Moving -> move(m.proposal)
     }
@@ -148,6 +166,7 @@ fun SchedulePresenter(
         },
         scrollRequest = scrollRequest,
         overlay = overlay,
+        planForMe = planForMe,
     ) { event ->
         when (event) {
             is ScheduleEvent.VisibleDateChanged -> visibleDate = event.date
@@ -235,15 +254,31 @@ fun SchedulePresenter(
                 }
             }
 
-            ScheduleEvent.OpenGoal -> mode = Mode.Asking("")
-
-            is ScheduleEvent.GoalChanged -> (mode as? Mode.Asking)?.let { mode = Mode.Asking(event.text) }
-
-            ScheduleEvent.FindTime -> (mode as? Mode.Asking)?.text?.takeIf { it.isNotBlank() }?.let { text ->
-                val found = week.propose(text, today)
-                mode = Mode.Reviewing(found)
-                goTo(found.items.firstOrNull()?.date ?: today)
+            ScheduleEvent.OpenGoal -> if (planForMe) {
+                mode = Mode.Asking("")
+                scope.launch { goalRepository.prepare() }
             }
+
+            is ScheduleEvent.GoalChanged -> (mode as? Mode.Asking)
+                ?.takeIf { !finding }
+                ?.let { mode = Mode.Asking(event.text) }
+
+            ScheduleEvent.FindTime -> (mode as? Mode.Asking)
+                ?.takeIf { !finding && it.text.isNotBlank() }
+                ?.let { asking ->
+                    finding = true
+                    findJob = scope.launch {
+                        try {
+                            val goal = goalRepository.read(asking.text)
+                            if (mode != asking) return@launch
+                            val found = latestWeek.propose(goal, latestToday)
+                            mode = Mode.Reviewing(found)
+                            goTo(found.items.firstOrNull()?.date ?: latestToday)
+                        } finally {
+                            finding = false
+                        }
+                    }
+                }
 
             is ScheduleEvent.DropSuggestion -> (mode as? Mode.Reviewing)?.let { m ->
                 mode = Mode.Reviewing(m.proposal.copy(items = m.proposal.items.filter { it.id != event.id }))
@@ -313,9 +348,9 @@ private fun review(proposal: GoalProposal): ScheduleOverlay.Review {
         title = if (items.isEmpty()) "No sessions left" else "${proposal.name}, ${perWeek(proposal)}",
         why = when {
             items.isEmpty() -> "Close this, or try a smaller goal."
-            items.size < proposal.sessions && untouched -> "This is what fits in your free time."
-            proposal.onQuietDays -> "On days with nothing else planned."
-            else -> "Placed around what you already have planned."
+            items.size < proposal.sessions && untouched -> "Only these times are free. Add them?"
+            proposal.onQuietDays -> "These times are free, on days with nothing else planned. Add them?"
+            else -> "These times are free around your plans. Add them?"
         },
         sessions = items.map {
             SessionChip("${it.date.dayName.take(3)} ${clock(it.start)}", "Show ${it.date.dayName}", it.date)

@@ -12,11 +12,14 @@ dependencies:
   - //core/circuit: exported
   - //core/screenkeys: exported
   - //designsystem: exported
+  - //network
+  - //data/data-ai
   - //data/data-appearance
   - //data/data-common: exported
   - //data/data-routine
   - //data/data-schedule
   - //data/database
+  - //domain/domain-ai: exported
   - //domain/domain-appearance: exported
   - //domain/domain-routine: exported
   - //domain/domain-schedule: exported
