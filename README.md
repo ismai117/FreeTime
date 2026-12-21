@@ -1,15 +1,63 @@
 # FreeTime
 
-**A planner that starts from your free time, not your meetings.**
+**Make the most of the time that's actually yours.**
 
-Most calendars show you what you're busy with. FreeTime does the opposite: tell it once
-when you work, sleep and do your weekly routine, and it shows you the time that's actually
-yours, then helps you fill it with the things you keep saying you'll get round to.
+Everyone has things they keep meaning to get to: learning a language, picking up guitar,
+getting to the gym three times a week, finishing that book. The time is usually there.
+It's just scattered across the week in gaps you don't notice: an evening here, a free
+morning there, the hour between getting home and dinner.
 
-> **Status: early days.** Every screen from the design is built and you can use the whole
-> flow: setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week
-> and plans are saved on the device, so they're there when you come back. "Plan for me"
-> uses simple text matching for now, not a real AI agent.
+FreeTime finds those gaps and helps you use them. Tell it once how your week looks (work,
+sleep, the things you do every week) and it shows you the time that's left. Then it helps
+you fill that time with what matters to you, and moves things around when life gets in
+the way.
+
+<p align="center">
+  <img src="docs/screenshots/schedule-light.png" width="240" alt="The schedule in light mode">
+  <img src="docs/screenshots/schedule-dark.png" width="240" alt="The schedule in dark mode">
+  <img src="docs/screenshots/suggestions-light.png" width="240" alt="Plan for me suggesting sessions">
+</p>
+
+### What it's for
+
+- **Learning new skills.** Find regular slots for a language, an instrument, coding, or
+  a course, and keep coming back to them week after week.
+- **Fitting in exercise.** See where a run, a class or a gym session actually fits,
+  instead of hoping you'll find the time.
+- **Reading, hobbies and people.** Make room for the things that slip first when a week
+  gets busy: a book, a side project, seeing friends.
+- **Moving things around.** Plans change. When something comes up, FreeTime finds
+  another time that works, so the plan moves instead of disappearing.
+- **Knowing your week.** See at a glance how your days are made up: how much goes to work,
+  to routine, and how much is really free.
+
+It isn't about filling every minute. It's about choosing what your free time goes to,
+rather than letting it drift.
+
+### Why I'm building it
+
+FreeTime is, first of all, an app for me. I want one place that organises my week and
+helps me fit in the things I want to do, not just the things I have to do.
+
+- **It will keep changing.** I'll keep improving it, with the aim of making it really
+  flexible. If something in my schedule changes, updating FreeTime should take seconds,
+  not a rethink of the whole week.
+- **Simple comes first.** The most important thing is that FreeTime feels sleek and easy
+  to use, never clunky. A feature only goes in if it fits naturally. If it makes the app
+  harder to use, it waits until it can be done well, or it doesn't go in at all.
+- **The design was made with Claude.** Every screen started as a design I made with
+  Claude, and the design will keep evolving along with the app.
+- **It's how I'm learning AI.** FreeTime is also my project for learning agentic AI and
+  running LLMs locally on the device. "Plan for me" is where that starts, and more AI
+  features will follow.
+
+> **Status: early days.** Every screen from the design is built and the whole flow works:
+> setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week and
+> plans are saved on the device.
+>
+> **The AI behind "Plan for me" isn't built yet.** Today it reads what you type with simple
+> text matching and places sessions with fixed rules. See the [To do](#to-do) list for
+> what's next.
 
 ---
 
@@ -54,8 +102,65 @@ At the bottom of the schedule there's a box that asks *"What do you want time fo
   any you don't want.
 - **Nothing is added until you say yes.**
 
+For now, "Plan for me" understands a few patterns, such as "3 hours a week", "3 times a
+week" or "twice a week". Replacing this with a real AI agent is at the top of the
+[To do](#to-do) list.
+
 Plans change, so tap a plan and choose **"Can't make it"**. FreeTime finds another day
 when the same time is free. If the plan repeats weekly, only this week moves.
+
+---
+
+## Screenshots
+
+Every screen comes in light and dark. Switch between them in Settings.
+
+| | Light | Dark |
+| --- | --- | --- |
+| **Set up: work hours** | <img src="docs/screenshots/setup-work-light.png" width="260"> | <img src="docs/screenshots/setup-work-dark.png" width="260"> |
+| **Set up: what you'd do with free time** | <img src="docs/screenshots/setup-ideas-light.png" width="260"> | <img src="docs/screenshots/setup-ideas-dark.png" width="260"> |
+| **Your week, with the free time shown** | <img src="docs/screenshots/schedule-light.png" width="260"> | <img src="docs/screenshots/schedule-dark.png" width="260"> |
+| **Adding a plan to a free slot** | <img src="docs/screenshots/add-plan-light.png" width="260"> | <img src="docs/screenshots/add-plan-dark.png" width="260"> |
+| **A plan, tapped open** | <img src="docs/screenshots/plan-light.png" width="260"> | <img src="docs/screenshots/plan-dark.png" width="260"> |
+| **"Can't make it": FreeTime finds another time** | <img src="docs/screenshots/move-light.png" width="260"> | <img src="docs/screenshots/move-dark.png" width="260"> |
+| **Plan for me** | <img src="docs/screenshots/plan-for-me-light.png" width="260"> | <img src="docs/screenshots/plan-for-me-dark.png" width="260"> |
+| **Suggested sessions, before anything is added** | <img src="docs/screenshots/suggestions-light.png" width="260"> | <img src="docs/screenshots/suggestions-dark.png" width="260"> |
+| **Jump to any date** | <img src="docs/screenshots/date-picker-light.png" width="260"> | <img src="docs/screenshots/date-picker-dark.png" width="260"> |
+| **Settings** | <img src="docs/screenshots/settings-light.png" width="260"> | <img src="docs/screenshots/settings-dark.png" width="260"> |
+
+---
+
+## To do
+
+FreeTime will keep growing. This is what's planned, roughly in order. Nothing here goes
+in at the cost of keeping the app simple.
+
+### AI
+
+- [ ] **Make "Plan for me" a real AI agent.** Swap the text matching for an agent that
+      understands what you ask for in your own words and plans around your actual week.
+- [ ] **Run it on a local LLM.** Run the model on the phone, so your schedule never
+      leaves the device.
+- [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
+      evening to the weekend" or "I'm away Friday, rework my week".
+
+### Flexibility
+
+- [ ] **Change the schedule in one step.** Edit, move or skip anything, a single day or
+      every week, without going back through setup.
+- [ ] **Handle one-off changes to the routine.** A day off, a late shift or a holiday
+      should change that day, not the whole routine.
+- [ ] **Drag plans to move them** on the schedule.
+
+### Understanding your time
+
+- [ ] **Your day, as it really is.** A clear picture of where your time goes across a day
+      and a week: work, routine, plans and what's left.
+- [ ] **Things to improve.** Spot patterns, like plans that keep getting moved, days with
+      no free time at all, or goals that haven't had a session in weeks, and suggest small
+      changes.
+- [ ] **Progress on goals.** Track how many hours went into "learn guitar" or "exercise"
+      this week compared to what you aimed for.
 
 ---
 
@@ -151,6 +256,7 @@ FreeTime/
 │   ├── onboarding/          Set up once: work, sleep, fixed routine, ideas
 │   ├── schedule/            The day-by-day schedule, date picker, plan sheet, "Plan for me"
 │   └── settings/            Settings
+├── docs/screenshots/        The screenshots in this README
 └── templates/               Shared module settings (Kotlin, Compose, Metro, domain, data, ui)
 ```
 

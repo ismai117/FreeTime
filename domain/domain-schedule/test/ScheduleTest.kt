@@ -33,10 +33,10 @@ class ScheduleTest {
 
     @Test
     fun `reads a goal in plain words`() {
-        assertEquals(Goal("Learn guitar", 3, 60), readGoal("Learn guitar, 3 hours a week"))
-        assertEquals(Goal("Run", 3, 60), readGoal("Run 3 times a week"))
-        assertEquals(Goal("Read", 2, 60), readGoal("Read twice a week"))
-        assertEquals(Goal("Paint", 2, 60), readGoal("I want to paint"))
+        assertEquals(Goal("Learn guitar", 3, 60, byHours = true), readGoal("Learn guitar, 3 hours a week"))
+        assertEquals(Goal("Run", 3, 60, byHours = false), readGoal("Run 3 times a week"))
+        assertEquals(Goal("Read", 2, 60, byHours = false), readGoal("Read twice a week"))
+        assertEquals(Goal("Paint", 2, 60, byHours = false), readGoal("I want to paint"))
     }
 
     @Test

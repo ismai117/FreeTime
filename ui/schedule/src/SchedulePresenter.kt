@@ -296,11 +296,21 @@ private fun planSheet(draft: Draft, field: TimeField?, week: Week, ideas: List<S
     )
 }
 
+private fun perWeek(proposal: GoalProposal): String {
+    val items = proposal.items
+    return when {
+        proposal.byHours -> "${duration(items.sumOf { it.duration })} a week"
+        items.size == 1 -> "once a week"
+        items.size == 2 -> "twice a week"
+        else -> "${items.size} times a week"
+    }
+}
+
 private fun review(proposal: GoalProposal): ScheduleOverlay.Review {
     val items = proposal.items
     val untouched = items.withIndex().all { (i, s) -> s.id == i }
     return ScheduleOverlay.Review(
-        title = if (items.isEmpty()) "No sessions left" else "${proposal.name}, ${duration(items.sumOf { it.duration })} a week",
+        title = if (items.isEmpty()) "No sessions left" else "${proposal.name}, ${perWeek(proposal)}",
         why = when {
             items.isEmpty() -> "Close this, or try a smaller goal."
             items.size < proposal.sessions && untouched -> "This is what fits in your free time."
