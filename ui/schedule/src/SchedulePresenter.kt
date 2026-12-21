@@ -23,6 +23,7 @@ import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
 import org.freetime.designsystem.TimeField
 import org.freetime.ui.schedule.components.AgendaUi
+import routine.model.Routine
 import routine.model.TimeRange
 import routine.model.clock
 import routine.model.dayName
@@ -32,6 +33,7 @@ import routine.model.weekday
 import routine.repository.RoutineRepository
 import schedule.model.GoalProposal
 import schedule.model.MoveProposal
+import schedule.model.NEW_PLAN_ID
 import schedule.model.Now
 import schedule.model.Plan
 import schedule.model.SlotKind
@@ -72,8 +74,8 @@ fun SchedulePresenter(
     routineRepository: RoutineRepository,
     planRepository: PlanRepository,
 ): ScheduleState {
-    val routine by routineRepository.routine.collectAsState()
-    val plans by planRepository.plans.collectAsState()
+    val routine = routineRepository.routine.collectAsState().value ?: Routine()
+    val plans = planRepository.plans.collectAsState().value ?: emptyList()
     val week = remember(routine, plans) { Week(routine, plans) }
 
     var today by remember { mutableStateOf(Now.date()) }
@@ -208,7 +210,7 @@ fun SchedulePresenter(
                 if (name.isNotEmpty()) {
                     val existing = plans.firstOrNull { it.id == d.id }
                     val plan = Plan(
-                        id = d.id ?: planRepository.newId(),
+                        id = d.id ?: NEW_PLAN_ID,
                         name = name,
                         start = d.start,
                         duration = d.duration,
@@ -251,8 +253,8 @@ fun SchedulePresenter(
 
             ScheduleEvent.Accept -> {
                 when (val m = mode) {
-                    is Mode.Reviewing -> planRepository.update { it.accept(m.proposal, planRepository::newId) }
-                    is Mode.Moving -> planRepository.update { it.accept(m.proposal, planRepository::newId) }
+                    is Mode.Reviewing -> planRepository.update { it.accept(m.proposal) }
+                    is Mode.Moving -> planRepository.update { it.accept(m.proposal) }
                     else -> Unit
                 }
                 close()

@@ -3,8 +3,10 @@ modules:
   - ./core/circuit
   - ./core/screenkeys
   - ./data/data-appearance
+  - ./data/data-common
   - ./data/data-routine
   - ./data/data-schedule
+  - ./data/database
   - ./designsystem
   - ./domain/domain-appearance
   - ./domain/domain-routine

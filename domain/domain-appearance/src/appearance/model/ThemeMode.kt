@@ -1,3 +1,3 @@
 package appearance.model
 
-enum class ThemeMode { LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK }

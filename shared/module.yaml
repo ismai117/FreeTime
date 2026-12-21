@@ -13,8 +13,10 @@ dependencies:
   - //core/screenkeys: exported
   - //designsystem: exported
   - //data/data-appearance
+  - //data/data-common: exported
   - //data/data-routine
   - //data/data-schedule
+  - //data/database
   - //domain/domain-appearance: exported
   - //domain/domain-routine: exported
   - //domain/domain-schedule: exported

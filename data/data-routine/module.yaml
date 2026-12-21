@@ -6,4 +6,6 @@ apply:
   - //templates/data.module-template.yaml
 
 dependencies:
+  - //data/data-common
+  - //data/database
   - //domain/domain-routine

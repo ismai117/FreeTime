@@ -8,6 +8,7 @@ import org.freetime.core.screenkeys.OnboardingScreenKey
 import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
 
+// Runs on iOS only: the graph needs a platform context, and Android unit tests have no Context.
 class AppGraphTest {
     private val circuit = createAppGraph().circuit
 

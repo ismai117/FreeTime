@@ -6,4 +6,5 @@ apply:
   - //templates/data.module-template.yaml
 
 dependencies:
+  - //data/data-common
   - //domain/domain-appearance

@@ -3,7 +3,6 @@ package org.freetime.ui.settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import appearance.model.ThemeMode
 import appearance.repository.AppearanceRepository
@@ -24,14 +23,14 @@ fun SettingsPresenter(
     routineRepository: RoutineRepository,
     appearanceRepository: AppearanceRepository,
 ): SettingsState {
-    val routine by routineRepository.routine.collectAsState()
-    val chosenTheme by appearanceRepository.themeMode.collectAsState()
+    val routine = routineRepository.routine.collectAsState().value ?: Routine()
+    val chosenTheme = appearanceRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
     val systemDark = isSystemInDarkTheme()
     val rows = remember(routine) { settingsRows(routine) }
 
     return SettingsState(
         rows = rows,
-        themeMode = chosenTheme ?: if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT,
+        themeMode = if (chosenTheme == ThemeMode.SYSTEM) if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT else chosenTheme,
     ) { event ->
         when (event) {
             is SettingsEvent.OpenSetupStep -> navigator.goTo(OnboardingScreenKey(event.step, fromSettings = true))
