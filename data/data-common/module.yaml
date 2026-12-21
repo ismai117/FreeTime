@@ -1,0 +1,15 @@
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/data.module-template.yaml
+
+dependencies:
+  - $libs.androidx.datastore.core: exported
+  - $libs.androidx.datastore.preferences.core: exported
+  - $libs.kotlinx.coroutines.core: exported
+
+settings:
+  kotlin:
+    freeCompilerArgs: [ -Xexpect-actual-classes ]

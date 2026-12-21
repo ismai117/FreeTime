@@ -19,4 +19,6 @@ data class Plan(
         if (weekday != null) weekday == day.weekday && day >= date && day !in skipped else day == date
 }
 
+const val NEW_PLAN_ID = 0L
+
 fun List<Plan>.on(date: LocalDate): List<Plan> = filter { it.happensOn(date) }

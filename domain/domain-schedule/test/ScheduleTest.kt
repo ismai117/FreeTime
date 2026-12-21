@@ -10,9 +10,6 @@ import routine.model.WorkHours
 class ScheduleTest {
     private val monday = LocalDate(2026, 12, 21)
 
-    private var lastId = 0L
-    private val newId = { ++lastId }
-
     @Test
     fun `a workday has a free evening between work and sleep`() {
         val free = Week(Routine(), emptyList()).timeline(monday).filter { it.kind == SlotKind.Free }
@@ -58,7 +55,7 @@ class ScheduleTest {
         val plan = Plan(1, "Muay Thai", 18 * 60, 90, weekday = 0, date = monday)
         val week = Week(Routine(), listOf(plan))
         val move = week.findMove(plan, monday, 0)
-        val moved = week.plans.accept(move, newId)
+        val moved = week.plans.accept(move)
         assertTrue(moved.on(monday).isEmpty())
         assertEquals(1, moved.on(move.items.single().date).size)
         assertEquals(1, moved.on(LocalDate(2026, 12, 28)).size)

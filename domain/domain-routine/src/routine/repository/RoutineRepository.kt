@@ -1,12 +1,15 @@
 package routine.repository
 
 import kotlinx.coroutines.flow.StateFlow
+import routine.model.FixedItem
 import routine.model.Routine
 
 interface RoutineRepository {
-    val routine: StateFlow<Routine>
+    // Null until it has been read from disk.
+    val routine: StateFlow<Routine?>
 
+    // Updates run in order, even when called quickly one after another.
     fun update(transform: (Routine) -> Routine)
 
-    fun newFixedId(): Long
+    suspend fun addFixedItem(item: FixedItem): Long
 }

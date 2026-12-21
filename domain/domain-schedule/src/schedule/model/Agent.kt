@@ -98,17 +98,17 @@ fun Week.findMove(plan: Plan, from: LocalDate, attempt: Int): MoveProposal {
     return MoveProposal(plan, from, attempt, items)
 }
 
-fun List<Plan>.accept(proposal: GoalProposal, newId: () -> Long): List<Plan> =
+fun List<Plan>.accept(proposal: GoalProposal): List<Plan> =
     this + proposal.items.map { s ->
-        Plan(newId(), s.name, s.start, s.duration, weekday = s.date.weekday, date = s.date)
+        Plan(NEW_PLAN_ID, s.name, s.start, s.duration, weekday = s.date.weekday, date = s.date)
     }
 
-fun List<Plan>.accept(proposal: MoveProposal, newId: () -> Long): List<Plan> {
+fun List<Plan>.accept(proposal: MoveProposal): List<Plan> {
     val to = proposal.items.firstOrNull() ?: return this
     val kept = if (proposal.plan.isWeekly) {
         map { if (it.id == proposal.plan.id) it.copy(skipped = it.skipped + proposal.from) else it }
     } else {
         filter { it.id != proposal.plan.id }
     }
-    return kept + Plan(newId(), to.name, to.start, to.duration, weekday = null, date = to.date)
+    return kept + Plan(NEW_PLAN_ID, to.name, to.start, to.duration, weekday = null, date = to.date)
 }

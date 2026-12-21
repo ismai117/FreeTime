@@ -7,9 +7,9 @@ when you work, sleep and do your weekly routine, and it shows you the time that'
 yours, then helps you fill it with the things you keep saying you'll get round to.
 
 > **Status: early days.** Every screen from the design is built and you can use the whole
-> flow: setup, the schedule, adding and moving plans, "Plan for me" and settings. Everything
-> is kept in memory for now, so it resets when the app restarts, and "Plan for me" uses
-> simple text matching instead of a real AI agent.
+> flow: setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week
+> and plans are saved on the device, so they're there when you come back. "Plan for me"
+> uses simple text matching for now, not a real AI agent.
 
 ---
 
@@ -142,9 +142,11 @@ FreeTime/
 │   ├── domain-routine/      model/Routine (work, sleep, fixed routine, ideas), repository/RoutineRepository
 │   └── domain-schedule/     model/Plan, the day timeline and "Plan for me", repository/PlanRepository
 ├── data/
-│   ├── data-appearance/     AppearanceRepositoryImpl
-│   ├── data-routine/        RoutineRepositoryImpl
-│   └── data-schedule/       PlanRepositoryImpl
+│   ├── data-common/         PlatformContext, the DataStore preferences file and the app's coroutine scope
+│   ├── database/            The Room database: tables, DAOs and the exported schemas
+│   ├── data-appearance/     AppearanceRepositoryImpl, backed by DataStore
+│   ├── data-routine/        RoutineRepositoryImpl, backed by Room
+│   └── data-schedule/       PlanRepositoryImpl, backed by Room
 ├── ui/
 │   ├── onboarding/          Set up once: work, sleep, fixed routine, ideas
 │   ├── schedule/            The day-by-day schedule, date picker, plan sheet, "Plan for me"
@@ -164,7 +166,19 @@ be mixed up. Modifiers like `pressable()`, `bleed()` and `enterFrom()` have no p
 
 Each feature has a `domain/domain-<feature>` module, with its `model` and `repository`
 (interface) packages, and a `data/data-<feature>` module with the repository implementation,
-bound with Metro's `@ContributesBinding`. The data modules keep everything in memory for now.
+bound with Metro's `@ContributesBinding`.
+
+Data is stored on the device:
+
+- **Room 3** (`data/database`) holds the routine, the fixed-routine items and the plans. Room
+  runs through KSP, which the Kotlin Toolchain supports out of the box. SQLDelight isn't an
+  option here because it only works through its Gradle plugin. Room writes its schema per
+  platform to `data/database/schemas@<platform>`; commit those files, and bump the database
+  version with a migration when a table changes.
+- **DataStore Preferences** (`data/data-common`) holds app settings, for now the theme.
+
+Repositories expose a `StateFlow` that is `null` until the data has been read from disk, and
+the app waits for it before showing the first screen. Writes run one at a time, in order.
 
 | File | What it is |
 | --- | --- |

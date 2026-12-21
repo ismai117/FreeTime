@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
@@ -12,6 +13,7 @@ import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
 import org.freetime.core.screenkeys.OnboardingScreenKey
 import org.freetime.core.screenkeys.ScheduleScreenKey
+import kotlinx.coroutines.launch
 import org.freetime.designsystem.TimeField
 import routine.model.FixedItem
 import routine.model.Routine
@@ -32,7 +34,8 @@ fun OnboardingPresenter(
     routineRepository: RoutineRepository,
 ): OnboardingState {
     val step = OnboardingStep.of(screen.step)
-    val routine by routineRepository.routine.collectAsState()
+    val routine = routineRepository.routine.collectAsState().value ?: Routine()
+    val scope = rememberCoroutineScope()
 
     var activeField by rememberSaveable { mutableStateOf(TimeField.Start) }
     var openFixedId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -48,22 +51,21 @@ fun OnboardingPresenter(
         update { r -> r.copy(fixed = r.fixed.map { if (it.id == id) transform(it) else it }) }
 
     fun addFixed(name: String) {
-        val id = routineRepository.newFixedId()
         val commute = name == "Commute"
-        update { r ->
-            r.copy(
-                fixed = r.fixed + FixedItem(
-                    id = id,
+        ownText = ""
+        scope.launch {
+            val id = routineRepository.addFixedItem(
+                FixedItem(
+                    id = 0,
                     name = name,
                     start = if (commute) 8 * 60 + 30 else 18 * 60,
                     duration = if (commute) 30 else 60,
                     days = WEEKDAYS,
                 ),
             )
+            fixedField = TimeField.Start
+            openFixedId = id
         }
-        ownText = ""
-        fixedField = TimeField.Start
-        openFixedId = id
     }
 
     fun toggleIdea(name: String) = update { r ->
