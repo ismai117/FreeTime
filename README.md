@@ -34,10 +34,25 @@ the way.
 It isn't about filling every minute. It's about choosing what your free time goes to,
 rather than letting it drift.
 
+### Why I'm building it
+
+FreeTime is, first of all, an app for me. I want one place that organises my week and
+helps me fit in the things I want to do, not just the things I have to do.
+
+- **It will keep changing.** I'll keep improving it, with the aim of making it really
+  flexible. If something in my schedule changes, updating FreeTime should take seconds,
+  not a rethink of the whole week.
+- **It's how I'm learning AI.** FreeTime is also my project for learning agentic AI and
+  running LLMs locally on the device. "Plan for me" is where that starts, and more AI
+  features will follow.
+
 > **Status: early days.** Every screen from the design is built and the whole flow works:
 > setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week and
-> plans are saved on the device. "Plan for me" uses simple text matching for now, not a
-> real AI agent. See [Where it's heading](#where-its-heading) for what comes next.
+> plans are saved on the device.
+>
+> **The AI behind "Plan for me" isn't built yet.** Today it reads what you type with simple
+> text matching and places sessions with fixed rules. See the [To do](#to-do) list for
+> what's next.
 
 ---
 
@@ -82,6 +97,10 @@ At the bottom of the schedule there's a box that asks *"What do you want time fo
   any you don't want.
 - **Nothing is added until you say yes.**
 
+For now, "Plan for me" understands a few patterns, such as "3 hours a week", "3 times a
+week" or "twice a week". Replacing this with a real AI agent is at the top of the
+[To do](#to-do) list.
+
 Plans change, so tap a plan and choose **"Can't make it"**. FreeTime finds another day
 when the same time is free. If the plan repeats weekly, only this week moves.
 
@@ -106,18 +125,36 @@ Every screen comes in light and dark. Switch between them in Settings.
 
 ---
 
-## Where it's heading
+## To do
 
-FreeTime today helps you find and fill free time. Next, it should help you understand it:
+FreeTime will keep growing. This is what's planned, roughly in order.
 
-- **Your day, as it really is.** A clear picture of where your time goes across a day and
-  a week: work, routine, plans and what's left.
-- **Things to improve.** Spot patterns, like plans that keep getting moved, days with no
-  free time at all, or goals that haven't had a session in weeks, and suggest small changes.
-- **Progress on goals.** Track how many hours went into "learn guitar" or "exercise" this
-  week compared to what you aimed for.
-- **A real planning agent.** Replace the text matching behind "Plan for me" with an agent
-  that understands what you ask for and plans around your week.
+### AI
+
+- [ ] **Make "Plan for me" a real AI agent.** Swap the text matching for an agent that
+      understands what you ask for in your own words and plans around your actual week.
+- [ ] **Run it on a local LLM.** Run the model on the phone, so your schedule never
+      leaves the device.
+- [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
+      evening to the weekend" or "I'm away Friday, rework my week".
+
+### Flexibility
+
+- [ ] **Change the schedule in one step.** Edit, move or skip anything, a single day or
+      every week, without going back through setup.
+- [ ] **Handle one-off changes to the routine.** A day off, a late shift or a holiday
+      should change that day, not the whole routine.
+- [ ] **Drag plans to move them** on the schedule.
+
+### Understanding your time
+
+- [ ] **Your day, as it really is.** A clear picture of where your time goes across a day
+      and a week: work, routine, plans and what's left.
+- [ ] **Things to improve.** Spot patterns, like plans that keep getting moved, days with
+      no free time at all, or goals that haven't had a session in weeks, and suggest small
+      changes.
+- [ ] **Progress on goals.** Track how many hours went into "learn guitar" or "exercise"
+      this week compared to what you aimed for.
 
 ---
 
