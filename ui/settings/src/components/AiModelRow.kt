@@ -40,7 +40,7 @@ fun AiModelRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            FtText("AI for Plan for me")
+            FtText("AI model")
             FtText(model.status, style = FtTheme.typography.label, color = colors.muted)
             model.progress?.let { progress ->
                 Box(

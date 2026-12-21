@@ -107,7 +107,7 @@ A small AI model on your phone works out what you mean: the activity, how often 
 long. FreeTime then does the planning itself, so the suggestions always fit your real free
 time. Nothing you type leaves the phone.
 
-The AI is optional. In Settings, under **AI for Plan for me**, tap **Download** to get it
+The AI is optional. In Settings, under **AI model**, tap **Download** to get it
 (1.3 to 2.8 GB, depending on your phone), and **Remove** to delete it and free the space. A
 download that gets interrupted carries on where it stopped. Without the AI, "Plan for me"
 understands simpler phrases like "3 times a week" or "3 hours a week".
