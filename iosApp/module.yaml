@@ -1,8 +1,8 @@
 product: ios/app
 
+apply:
+  - //templates/compose.module-template.yaml
+
 dependencies:
   - //shared
   - $compose.ui
-
-settings:
-  compose: enabled

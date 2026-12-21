@@ -1,0 +1,19 @@
+# Circuit setup shared by the whole app: the Circuit instance, saving the back stack,
+# and the navigation host.
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/compose.module-template.yaml
+  - //templates/metro.module-template.yaml
+
+dependencies:
+  - $libs.circuit.foundation: exported
+  - $libs.circuit.codegen.annotations: exported
+  - $libs.circuit.serialization: exported
+  - $libs.circuit.gesture.navigation
+
+settings:
+  kotlin:
+    freeCompilerArgs: [ "-Xcompiler-plugin-order=dev.zacsweers.metro.compiler>androidx.compose.compiler.plugins.kotlin" ]

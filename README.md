@@ -6,9 +6,9 @@ Most calendars show you what you're busy with. FreeTime does the opposite: tell 
 when you work, sleep and do your weekly routine, and it shows you the time that's actually
 yours, then helps you fill it with the things you keep saying you'll get round to.
 
-> **Status: early days.** The app is designed and the codebase is being set up. What's in
-> `main` today is the Kotlin Multiplatform starter for Android and iOS. The screens below
-> describe what's being built.
+> **Status: early days.** The app is designed and the architecture is in place: the
+> onboarding, schedule and settings screens exist and you can navigate between them, but
+> they are placeholders. The screens below describe what's being built.
 
 ---
 
@@ -63,8 +63,52 @@ when the same time is free. If the plan repeats weekly, only this week moves.
 - **Android** and **iOS**, sharing one codebase.
 - [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) with
   [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) for the UI.
+- [Circuit](https://slackhq.github.io/circuit/) for architecture and navigation.
+- [Metro](https://zacsweers.github.io/metro/latest/) for dependency injection.
 - Built with the [Kotlin Toolchain](https://kotlin-toolchain.org/dev/), driven by the
   `module.yaml` files rather than Gradle scripts.
+
+## Architecture
+
+Every screen is a [Circuit](https://slackhq.github.io/circuit/) screen: a presenter turns
+events into state, and a composable draws that state. Each one lives in its own module under
+`ui/` and always has the same four files. Settings, for example:
+
+| File | What it is |
+| --- | --- |
+| `SettingsScreen.kt` | The composable that draws the state |
+| `SettingsState.kt` | Everything the screen shows, plus an `eventSink` for sending events |
+| `SettingsEvent.kt` | What the user can do, as a sealed interface |
+| `SettingsPresenter.kt` | A composable function that holds the logic and returns the state |
+
+Screens navigate with **screen keys** such as `SettingsScreenKey`, which live in
+`core/screenkeys`. A ui module only knows the keys, never another ui module, so screens
+stay independent of each other.
+
+[Metro](https://zacsweers.github.io/metro/latest/) wires it together. `@CircuitInject` on a
+presenter and a screen is all it takes: Metro's built-in Circuit support generates the
+factories at compile time, with no KSP and no hand-written factories. `core/circuit` builds
+the `Circuit` instance from them, and `shared` holds the app's dependency graph.
+
+```kotlin
+@CircuitInject(SettingsScreenKey::class, AppScope::class)
+@Composable
+fun SettingsPresenter(navigator: Navigator): SettingsState { ... }
+
+@CircuitInject(SettingsScreenKey::class, AppScope::class)
+@Composable
+fun SettingsScreen(modifier: Modifier, state: SettingsState) { ... }
+```
+
+### Adding a screen
+
+1. Add a key to `core/screenkeys`: `@CircuitSerializable(AppScope::class) data object FooScreenKey : Screen`.
+2. Create `ui/foo/module.yaml` that applies `//templates/ui.module-template.yaml`.
+3. Add `FooScreen`, `FooState`, `FooEvent` and `FooPresenter`, with `@CircuitInject(FooScreenKey::class, AppScope::class)` on the screen and the presenter.
+4. List `./ui/foo` in `project.yaml` and add `//ui/foo` to the dependencies in `shared/module.yaml`.
+
+The test in `shared/test/AppGraphTest.kt` checks that every screen key has a presenter and
+a UI, so add your key to its list.
 
 ## Getting started
 
@@ -83,10 +127,28 @@ configurations there.
 
 ## Project layout
 
-| Path | What's in it |
+```
+FreeTime/
+├── androidApp/          Android app: creates the dependency graph and shows the App
+├── iosApp/              iOS app: the same, for iOS
+├── shared/              The dependency graph (AppGraph) and the top-level App composable
+├── core/
+│   ├── circuit/         Builds the Circuit instance and the navigation host
+│   └── screenkeys/      The screen keys used to navigate: OnboardingScreenKey, ...
+├── ui/
+│   ├── onboarding/      Set up once: work, sleep, fixed routine, ideas
+│   ├── schedule/        The day-by-day schedule
+│   └── settings/        Settings
+└── templates/           Shared module settings (Kotlin, Compose, Metro, ui modules)
+```
+
+| File | What it is |
 | --- | --- |
-| `androidApp/` | The Android application |
-| `iosApp/` | The iOS application |
-| `shared/` | Code shared by both apps: Compose UI, logic, and platform code in `src@android` / `src@ios` |
 | `project.yaml` | The list of modules |
 | `libs.versions.toml` | Dependency versions |
+| `templates/*.module-template.yaml` | Settings that modules share through `apply:` |
+
+Kotlin is pinned to 2.5.0 in `templates/kotlin.module-template.yaml`. Metro is a compiler
+plugin that only works with Kotlin versions it supports, so check
+[Metro's compatibility table](https://zacsweers.github.io/metro/latest/compatibility/)
+before changing it.

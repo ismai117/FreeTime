@@ -1,0 +1,15 @@
+# A feature screen under ui/: a Circuit presenter and UI, wired by Metro.
+apply:
+  - //templates/compose.module-template.yaml
+  - //templates/metro.module-template.yaml
+
+dependencies:
+  - //core/circuit
+  - //core/screenkeys
+  - $compose.foundation
+  - $compose.material3
+
+settings:
+  kotlin:
+    # Metro has to run before the Compose compiler so it can inject @Composable functions.
+    freeCompilerArgs: [ "-Xcompiler-plugin-order=dev.zacsweers.metro.compiler>androidx.compose.compiler.plugins.kotlin" ]

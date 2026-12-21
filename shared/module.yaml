@@ -1,25 +1,25 @@
+# The app's composition root: the Metro graph and the top-level App composable.
+# It depends on every module directly so Metro can collect their contributions.
 product:
   type: kmp/lib
   platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
+apply:
+  - //templates/compose.module-template.yaml
+  - //templates/metro.module-template.yaml
+
 dependencies:
+  - //core/circuit: exported
+  - //core/screenkeys: exported
+  - //ui/onboarding
+  - //ui/schedule
+  - //ui/settings
   - $compose.runtime
   - $compose.foundation
   - $compose.material3
   - $compose.ui
-  - $compose.components.resources
-  - $compose.preview
   - $compose.hotReload.runtimeApi
-  - $libs.androidx.lifecycle.viewmodel.compose
-  - $libs.androidx.lifecycle.runtime.compose
-
-dependencies@android:
-  - $compose.uiTooling
 
 settings:
-  compose:
-    enabled: true
-    resources:
-      packageName: org.freetime.resources
-      # Generate public accessors so other modules (and previews) can use Res.*
-      exposedAccessors: true
+  kotlin:
+    freeCompilerArgs: [ "-Xcompiler-plugin-order=dev.zacsweers.metro.compiler>androidx.compose.compiler.plugins.kotlin" ]

@@ -1,0 +1,14 @@
+# Metro dependency injection: https://zacsweers.github.io/metro/latest/
+# `enable-circuit-codegen` makes Metro generate the Circuit factories for @CircuitInject
+# and the serializers for @CircuitSerializable, so no KSP is needed.
+dependencies:
+  - $libs.metro.runtime
+
+settings:
+  kotlin:
+    compilerPlugins:
+      - id: dev.zacsweers.metro.compiler
+        dependency: $libs.metro.compiler
+        options:
+          enable-circuit-codegen: true
+          generate-contribution-providers: true

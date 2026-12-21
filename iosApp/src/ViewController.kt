@@ -2,4 +2,6 @@ package org.freetime
 
 import androidx.compose.ui.window.ComposeUIViewController
 
-fun ViewController() = ComposeUIViewController { App() }
+private val appGraph by lazy { createAppGraph() }
+
+fun ViewController() = ComposeUIViewController { appGraph.app() }

@@ -1,0 +1,8 @@
+apply:
+  - //templates/kotlin.module-template.yaml
+
+settings:
+  compose:
+    enabled: true
+    # The version Circuit is built against.
+    version: 1.12.1

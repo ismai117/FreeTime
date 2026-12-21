@@ -1,13 +1,13 @@
 product: android/app
 
+apply:
+  - //templates/compose.module-template.yaml
+
 dependencies:
   - //shared
   - $libs.androidx.activity.compose
-  - $compose.preview
-  - $compose.uiTooling
 
 settings:
-  compose: enabled
   android:
     namespace: org.freetime
     applicationId: org.freetime
