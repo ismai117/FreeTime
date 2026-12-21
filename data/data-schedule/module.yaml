@@ -1,0 +1,9 @@
+product:
+  type: kmp/lib
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+
+apply:
+  - //templates/data.module-template.yaml
+
+dependencies:
+  - //domain/domain-schedule

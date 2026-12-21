@@ -11,11 +11,6 @@ import com.slack.circuit.foundation.rememberCircuitNavigator
 import com.slack.circuit.runtime.screen.Screen
 import com.slack.circuitx.gesturenavigation.GestureNavigationDecorationFactory
 
-/**
- * Shows the screen at the top of the back stack, starting from [root].
- *
- * Going back uses the platform gesture: swipe from the edge on iOS, predictive back on Android.
- */
 @Composable
 fun CircuitNavHost(
     circuit: Circuit,

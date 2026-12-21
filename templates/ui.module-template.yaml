@@ -6,8 +6,7 @@ apply:
 dependencies:
   - //core/circuit
   - //core/screenkeys
-  - $compose.foundation
-  - $compose.material3
+  - //designsystem
 
 settings:
   kotlin:

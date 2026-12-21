@@ -1,25 +1,42 @@
 package org.freetime.ui.onboarding
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import org.freetime.core.screenkeys.OnboardingScreenKey
+import org.freetime.designsystem.FtChip
+import org.freetime.designsystem.FtChipRow
+import org.freetime.designsystem.FtIconButton
+import org.freetime.designsystem.FtIcons
+import org.freetime.designsystem.FtListRow
+import org.freetime.designsystem.FtPrimaryButton
+import org.freetime.designsystem.FtSegmentedControl
+import org.freetime.designsystem.FtText
+import org.freetime.designsystem.FtTheme
+import org.freetime.designsystem.FtTimeRangePicker
+import org.freetime.designsystem.bleed
+import org.freetime.ui.onboarding.components.AddOwnField
+import org.freetime.ui.onboarding.components.DaySelector
+import org.freetime.ui.onboarding.components.FixedItemSheet
+import org.freetime.ui.onboarding.components.FreeDayBar
+
+private val GET_READY_OPTIONS = listOf(0 to "None", 30 to "30 min", 60 to "1 h", 90 to "1.5 h")
 
 @CircuitInject(OnboardingScreenKey::class, AppScope::class)
 @Composable
@@ -28,44 +45,118 @@ fun OnboardingScreen(
     state: OnboardingState,
 ) {
     val sink = state.eventSink
+    val colors = FtTheme.colors
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = { sink(OnboardingEvent.NavigateBack) }) {
-                Text("Back")
+    Box(modifier = modifier.fillMaxSize().background(colors.background)) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 20.dp, top = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FtIconButton(FtIcons.ArrowBack, "Back", onClick = { sink(OnboardingEvent.NavigateBack) })
+                FtText(state.stepLabel, style = FtTheme.typography.label, color = colors.muted)
             }
 
-            Text(
-                text = "${state.stepNumber} of ${state.stepCount}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(28.dp),
+            ) {
+                FtText(
+                    text = state.step.question,
+                    style = FtTheme.typography.display,
+                    modifier = Modifier.semantics { heading() },
+                )
+
+                state.times?.let { times ->
+                    FtTimeRangePicker(
+                        startLabel = times.startLabel,
+                        endLabel = times.endLabel,
+                        start = times.start,
+                        end = times.end,
+                        active = times.active,
+                        onFieldClick = { sink(OnboardingEvent.SelectTimeField(it)) },
+                        onTimeChange = { field, minutes -> sink(OnboardingEvent.ChangeTime(field, minutes)) },
+                        large = true,
+                    )
+                }
+
+                when (state.step) {
+                    OnboardingStep.WORK -> DaySelector(
+                        selected = state.workDays,
+                        onToggle = { sink(OnboardingEvent.ToggleWorkDay(it)) },
+                    )
+
+                    OnboardingStep.SLEEP -> state.getReady?.let { getReady ->
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            FtText("Time to get ready")
+                            FtSegmentedControl(
+                                options = GET_READY_OPTIONS.map { it.second },
+                                selectedIndex = GET_READY_OPTIONS.indexOfFirst { it.first == getReady },
+                                onSelect = { sink(OnboardingEvent.SetGetReady(GET_READY_OPTIONS[it].first)) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+
+                    OnboardingStep.FIXED_ROUTINE -> {
+                        Column(Modifier.bleed(top = 8.dp)) {
+                            state.fixedItems.forEach { item ->
+                                FtListRow(
+                                    title = item.name,
+                                    subtitle = item.summary,
+                                    onClick = { sink(OnboardingEvent.OpenFixedItem(item.id)) },
+                                    titleStyle = FtTheme.typography.bodyMedium,
+                                    showChevron = true,
+                                )
+                            }
+                        }
+                        ChipsAndOwn(state)
+                    }
+
+                    OnboardingStep.IDEAS -> ChipsAndOwn(state)
+                }
+            }
+
+            Column(
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                state.freeDay?.let { FreeDayBar(it) }
+                FtPrimaryButton(
+                    text = state.continueLabel,
+                    onClick = { sink(OnboardingEvent.Continue) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         }
 
-        Text(
-            text = state.step.question,
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(top = 12.dp),
+        state.fixedSheet?.let { FixedItemSheet(it, sink) }
+    }
+}
+
+@Composable
+private fun ChipsAndOwn(state: OnboardingState) {
+    val sink = state.eventSink
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FtChipRow {
+            state.chips.forEach { chip ->
+                FtChip(
+                    text = chip.label,
+                    selected = chip.selected,
+                    onClick = { sink(OnboardingEvent.PickChip(chip.label)) },
+                )
+            }
+        }
+        AddOwnField(
+            value = state.ownText,
+            onValueChange = { sink(OnboardingEvent.OwnTextChanged(it)) },
+            onAdd = { sink(OnboardingEvent.AddOwn) },
         )
-
-        Spacer(Modifier.weight(1f))
-
-        Button(
-            onClick = { sink(OnboardingEvent.Continue) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(52.dp),
-        ) {
-            Text(if (state.isLastStep) "See my schedule" else "Continue")
-        }
     }
 }
