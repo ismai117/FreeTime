@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import org.freetime.database.schedule.PlanDao
-import org.freetime.database.schedule.PlanEntity
+import schedule.mapper.toEntity
+import schedule.mapper.toPlan
 import schedule.model.Plan
 
 @SingleIn(AppScope::class)
@@ -34,23 +34,3 @@ internal class PlanRepositoryImpl(
         }
     }
 }
-
-internal fun Plan.toEntity(): PlanEntity = PlanEntity(
-    id = id,
-    name = name,
-    start = start,
-    duration = duration,
-    weekday = weekday,
-    date = date.toEpochDays(),
-    skipped = skipped.joinToString(",") { it.toEpochDays().toString() },
-)
-
-internal fun PlanEntity.toPlan(): Plan = Plan(
-    id = id,
-    name = name,
-    start = start,
-    duration = duration,
-    weekday = weekday,
-    date = LocalDate.fromEpochDays(date),
-    skipped = if (skipped.isEmpty()) emptySet() else skipped.split(",").map { LocalDate.fromEpochDays(it.toLong()) }.toSet(),
-)

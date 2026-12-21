@@ -1,11 +1,11 @@
-package schedule.repository
+package schedule.mapper
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.datetime.LocalDate
 import schedule.model.Plan
 
-class PlanMappingTest {
+class PlanMapperTest {
     @Test
     fun `a weekly plan with skipped days survives a round trip`() {
         val plan = Plan(

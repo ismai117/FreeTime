@@ -1,4 +1,4 @@
-package routine.repository
+package routine.mapper
 
 import org.freetime.database.routine.FixedItemEntity
 import org.freetime.database.routine.RoutineEntity

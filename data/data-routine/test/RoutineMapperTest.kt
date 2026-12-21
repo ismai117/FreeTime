@@ -1,4 +1,4 @@
-package routine.repository
+package routine.mapper
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -6,7 +6,7 @@ import routine.model.FixedItem
 import routine.model.Routine
 import routine.model.WorkHours
 
-class RoutineMappingTest {
+class RoutineMapperTest {
     @Test
     fun `days survive the bitmask`() {
         assertEquals(setOf(0, 2, 6), setOf(0, 2, 6).toBitmask().toDays())
