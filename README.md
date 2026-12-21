@@ -55,9 +55,10 @@ helps me fit in the things I want to do, not just the things I have to do.
 > setup, the schedule, adding and moving plans, "Plan for me" and settings. Your week and
 > plans are saved on the device.
 >
-> **The AI behind "Plan for me" isn't built yet.** Today it reads what you type with simple
-> text matching and places sessions with fixed rules. See the [To do](#to-do) list for
-> what's next.
+> **"Plan for me" can now use AI that runs on your phone** to understand what you type in
+> your own words. The app can't download the AI model yet, so for now it has to be put on
+> the phone by hand (see [Trying the AI](#trying-the-ai)). Without it, "Plan for me" still
+> works, using simple text matching.
 
 ---
 
@@ -89,22 +90,26 @@ Tap a free slot to add something. Pick one of your ideas or type your own, set t
 and choose whether it repeats every week. FreeTime tells you if the plan would overlap
 with something else.
 
-You can also jump to any date, change your setup in Settings, and switch between light
-and dark mode.
+You can also jump to any date, change your setup in Settings, switch between light and
+dark mode, and turn "Plan for me" off if you don't want it.
 
 ### 3. Plan for me
 
 At the bottom of the schedule there's a box that asks *"What do you want time for?"*
 
-- Say what you want in plain words, like **"Muay Thai, 3 times a week"** or **"Learn to code, 3 hours a week"**.
+- Say what you want in your own words, like **"Muay Thai three times a week, an hour and a
+  half"** or **"I want to read more, maybe 30 min most evenings"**.
 - FreeTime suggests sessions, using only real free slots and preferring days with nothing
   else planned. You see them on the schedule before anything is added, and you can drop
   any you don't want.
 - **Nothing is added until you say yes.**
 
-For now, "Plan for me" understands a few patterns, such as "3 hours a week", "3 times a
-week" or "twice a week". Replacing this with a real AI agent is at the top of the
-[To do](#to-do) list.
+A small AI model on your phone works out what you mean: the activity, how often and how
+long. FreeTime then does the planning itself, so the suggestions always fit your real free
+time. Nothing you type leaves the phone. Without the model, it understands simpler phrases
+like "3 times a week" or "3 hours a week".
+
+Don't want it? Turn **Plan for me** off in Settings and it disappears from the schedule.
 
 Plans change, so tap a plan and choose **"Can't make it"**. FreeTime finds another day
 when the same time is free. If the plan repeats weekly, only this week moves.
@@ -137,10 +142,10 @@ in at the cost of keeping the app simple.
 
 ### AI
 
-- [ ] **Make "Plan for me" a real AI agent.** Swap the text matching for an agent that
-      understands what you ask for in your own words and plans around your actual week.
-- [ ] **Run it on a local LLM.** Run the model on the phone, so your schedule never
-      leaves the device.
+- [x] **Understand what you ask for in your own words,** with an AI model that runs on
+      the phone, so your schedule never leaves the device.
+- [ ] **Download the AI model in the app,** once, from Settings, so it works without any
+      setup.
 - [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
       evening to the weekend" or "I'm away Friday, rework my week".
 
@@ -169,8 +174,11 @@ in at the cost of keeping the app simple.
 - **Android and iOS** from one codebase, using
   [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) and
   [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
-- **Everything stays on your phone.** Your week and plans are saved on the device, and
-  nothing is sent anywhere.
+- **AI on the phone** with [Llamatik](https://github.com/llamatik/Llamatik), which runs
+  open models like [Gemma 4](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF) on the
+  device.
+- **Everything stays on your phone.** Your week, your plans and what you type into
+  "Plan for me" are kept on the device, and nothing is sent anywhere.
 
 ## Running it
 
@@ -184,3 +192,19 @@ first time you run it.
 ```
 
 You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
+
+### Trying the AI
+
+Until the app can download it, put the model on the phone yourself. Gemma 4 E2B gave the
+best answers in testing; it's a 2.8 GB download and the phone needs about 8 GB of memory.
+For phones with less, Qwen 3.5 2B is lighter (1.3 GB) but less accurate.
+
+On Android, with the app installed and a phone or emulator connected:
+
+```sh
+curl -L -o model.gguf https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_0.gguf
+adb exec-in run-as org.freetime sh -c 'mkdir -p no_backup && cat > no_backup/freetime-model.gguf' < model.gguf
+```
+
+On iOS, the app looks for `freetime-model.gguf` in its Application Support folder. This
+hasn't been tried on an iPhone yet.
