@@ -25,6 +25,7 @@ data class GoalProposal(
     val sessions: Int,
     override val items: List<Suggestion>,
     val onQuietDays: Boolean,
+    val byHours: Boolean,
 ) : Proposal
 
 data class MoveProposal(
@@ -34,7 +35,7 @@ data class MoveProposal(
     override val items: List<Suggestion>,
 ) : Proposal
 
-data class Goal(val name: String, val sessions: Int, val duration: Int)
+data class Goal(val name: String, val sessions: Int, val duration: Int, val byHours: Boolean)
 
 private val hoursPattern = Regex("""(\d+(?:\.\d+)?)\s*h""", RegexOption.IGNORE_CASE)
 private val timesPattern = Regex("""(\d+|once|twice)\s*(?:x|times|a week|sessions)?""", RegexOption.IGNORE_CASE)
@@ -57,7 +58,7 @@ fun readGoal(text: String): Goal {
     }.coerceIn(1, 5)
     val name = t.replace(leadIn, "").replace(frequency, "").trim().ifEmpty { t }
     val duration = if (total > 0) maxOf(30, (total / sessions / 15).roundToInt() * 15) else 60
-    return Goal(name.replaceFirstChar { it.uppercase() }, sessions, duration)
+    return Goal(name.replaceFirstChar { it.uppercase() }, sessions, duration, byHours = hours != null)
 }
 
 fun Week.propose(text: String, today: LocalDate): GoalProposal {
@@ -85,6 +86,7 @@ fun Week.propose(text: String, today: LocalDate): GoalProposal {
         sessions = goal.sessions,
         items = items,
         onQuietDays = from === quiet && open.any { it.busy },
+        byHours = goal.byHours,
     )
 }
 
