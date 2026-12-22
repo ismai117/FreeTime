@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -48,7 +49,10 @@ fun OnboardingScreen(
     val colors = FtTheme.colors
 
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+        // On wide windows setup stays a readable width instead of stretching across the window.
+        Column(
+            Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize().align(Alignment.TopCenter).safeDrawingPadding(),
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -160,3 +164,5 @@ private fun ChipsAndOwn(state: OnboardingState) {
         )
     }
 }
+
+private val MAX_CONTENT_WIDTH = 600.dp

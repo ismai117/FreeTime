@@ -56,13 +56,15 @@ fun FtIconButton(
     modifier: Modifier = Modifier,
     tint: Color = FtTheme.colors.ink,
 ) {
-    Box(
-        modifier = modifier
-            .size(44.dp)
-            .pressable(onClick)
-            .semantics { this.contentDescription = contentDescription },
-        contentAlignment = Alignment.Center,
-    ) {
-        FtIcon(icon, tint = tint)
+    FtTooltip(contentDescription) {
+        Box(
+            modifier = modifier
+                .size(44.dp)
+                .pressable(onClick)
+                .semantics { this.contentDescription = contentDescription },
+            contentAlignment = Alignment.Center,
+        ) {
+            FtIcon(icon, tint = tint)
+        }
     }
 }
