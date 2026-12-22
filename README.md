@@ -1,16 +1,15 @@
 # FreeTime
 
-**Make the most of the time that's actually yours.**
+**Know where your time goes, and make the most of what's left.**
 
-Everyone has things they keep meaning to get to: learning a language, training Muay Thai,
-getting to the gym three times a week, finishing that book. The time is usually there.
-It's just scattered across the week in gaps you don't notice: an evening here, a free
-morning there, the hour between getting home and dinner.
+Most weeks go by without a clear picture of where the time went. FreeTime gives you that
+picture: how much of each day goes to work, to sleep and to the things you do every week,
+what you've planned, and how much time is really yours.
 
-FreeTime finds those gaps and helps you use them. Tell it once how your week looks (work,
-sleep, the things you do every week) and it shows you the time that's left. Then it helps
-you fill that time with what matters to you, and moves things around when life gets in
-the way.
+Then it helps you use that time well. Learning a language, training Muay Thai, getting to
+the gym three times a week, finishing that book: the time is usually there, just scattered
+across the week in gaps you don't notice. FreeTime finds those gaps, helps you fill them
+with what matters to you, and moves things around when life gets in the way.
 
 <p align="center">
   <img src="docs/screenshots/schedule-light.png" width="240" alt="The schedule in light mode">
