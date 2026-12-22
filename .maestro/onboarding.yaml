@@ -1,0 +1,19 @@
+appId: org.freetime
+name: Set up once and see the schedule
+---
+- launchApp:
+    clearState: true
+- assertVisible: "When are you at work?"
+- assertVisible: "1 of 4"
+- tapOn: "Continue"
+- assertVisible: "When do you sleep?"
+- assertVisible: "2 of 4"
+- tapOn: "Continue"
+- assertVisible: "Anything else you do every week?"
+- assertVisible: "Gym"
+- tapOn: "Continue"
+- assertVisible: "What would you do with free time?"
+- assertVisible: "Muay Thai"
+- tapOn: "See my schedule"
+- assertVisible: "Today"
+- assertVisible: "What do you want time for?"

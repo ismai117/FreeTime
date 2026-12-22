@@ -1,0 +1,14 @@
+# Starts from a fresh install and goes through setup with the suggested answers.
+appId: org.freetime
+---
+- launchApp:
+    clearState: true
+- assertVisible: "When are you at work?"
+- tapOn: "Continue"
+- assertVisible: "When do you sleep?"
+- tapOn: "Continue"
+- assertVisible: "Anything else you do every week?"
+- tapOn: "Continue"
+- assertVisible: "What would you do with free time?"
+- tapOn: "See my schedule"
+- assertVisible: "Today"

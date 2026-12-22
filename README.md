@@ -73,4 +73,11 @@ downloads everything it needs to build the app.
 ./kotlin test                  # run the tests
 ```
 
+The end-to-end tests in `.maestro` go through the app on a phone or emulator, the way a
+person would. They need [Maestro](https://maestro.dev) and the app installed:
+
+```sh
+maestro test .maestro
+```
+
 You can also open the project in IntelliJ IDEA or Android Studio and run it from there.

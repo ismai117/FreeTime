@@ -1,0 +1,12 @@
+appId: org.freetime
+name: Add a plan to a free slot
+---
+- runFlow: subflows/set-up.yaml
+- tapOn:
+    text: ".* free"
+    index: 0
+- assertVisible: "What will you do?"
+- tapOn: "See friends"
+- tapOn: "Add to .*"
+- assertNotVisible: "What will you do?"
+- assertVisible: "See friends"
