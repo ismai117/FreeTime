@@ -43,7 +43,8 @@ Every screen comes in light and dark. Switch between them in Settings.
 
 ## How it's made
 
-- **For Android phones and iPhones.** The same code runs on both, written in Kotlin with
+- **For Android phones, iPhones and computers** (macOS, Windows and Linux). The same code
+  runs on all of them, written in Kotlin with
   [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) and
   [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
 - **AI that runs on your phone,** not on a server, using
@@ -70,6 +71,7 @@ downloads everything it needs to build the app.
 ```sh
 ./kotlin run -m androidApp     # run on an Android phone or emulator
 ./kotlin run -m iosApp         # run on an iPhone or simulator (needs a Mac with Xcode)
+./kotlin run -m desktopApp     # run on your computer
 ./kotlin test                  # run the tests
 ```
 

@@ -9,6 +9,7 @@ modules:
   - ./data/data-settings
   - ./data/database
   - ./designsystem
+  - ./desktopApp
   - ./domain/domain-ai
   - ./domain/domain-routine
   - ./domain/domain-schedule

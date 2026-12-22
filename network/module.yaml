@@ -1,7 +1,7 @@
 # Talking to the internet: the shared HttpClient and a file downloader. Only data modules use it.
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
 
 apply:
   - //templates/kotlin.module-template.yaml
@@ -17,3 +17,6 @@ dependencies@android:
 
 dependencies@ios:
   - $libs.ktor.client.darwin
+
+dependencies@jvm:
+  - $libs.ktor.client.okhttp
