@@ -31,7 +31,7 @@ internal class SettingsRepositoryImpl(
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     override val planForMeEnabled: StateFlow<Boolean?> = dataStore.data
-        .map { it[PLAN_FOR_ME_ENABLED] ?: true }
+        .map { it[PLAN_FOR_ME_ENABLED] ?: false }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
     override fun setThemeMode(mode: ThemeMode) {

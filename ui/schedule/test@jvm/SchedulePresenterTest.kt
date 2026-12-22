@@ -32,7 +32,7 @@ class SchedulePresenterTest {
     )
     private val plans = FakePlanRepository()
     private val goals = FakeGoalRepository()
-    private val settings = FakeSettingsRepository()
+    private val settings = FakeSettingsRepository(planForMeEnabled = true)
 
     private val tomorrow = Now.date().plus(1, DateTimeUnit.DAY)
     private val evening = 17 * 60

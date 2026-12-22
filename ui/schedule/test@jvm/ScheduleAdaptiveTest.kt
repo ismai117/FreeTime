@@ -97,6 +97,16 @@ class ScheduleAdaptiveTest {
         }
 
     @Test
+    fun `GIVEN Plan for me is off WHEN the desktop week shows THEN there is no panel`() =
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state().copy(planForMe = false)) } }
+
+            onNodeWithText("Mon").assertExists()
+            onNodeWithText("Plan for me").assertDoesNotExist()
+            onNodeWithText("Tap a free slot in the week to add a plan yourself.").assertDoesNotExist()
+        }
+
+    @Test
     fun `GIVEN a desktop-sized window WHEN next is tapped THEN it asks for the next week`() =
         runDesktopComposeUiTest(width = 1280, height = 800) {
             setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }

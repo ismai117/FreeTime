@@ -27,7 +27,7 @@ class SettingsPresenterTest {
             setupDone = true,
         ),
     )
-    private val settings = FakeSettingsRepository()
+    private val settings = FakeSettingsRepository(planForMeEnabled = true)
     private val model = FakeLocalModelRepository()
 
     @Test

@@ -33,7 +33,7 @@ fun SettingsPresenter(
 ): SettingsState {
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val chosenTheme = settingsRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
-    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: true
+    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: false
     var selectedStep by rememberRetained { mutableStateOf<Int?>(null) }
     val modelState = localModelRepository.state.collectAsState().value
     val rows = remember(routine) { settingsRows(routine) }

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
@@ -74,7 +74,7 @@ fun ScheduleScreen(
 
     // Phones and narrow windows have room for one pane and show the day-by-day list. Wide windows
     // (desktop, tablets in landscape) show the whole week, with a panel beside it.
-    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfo())
+    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
     val desktop = directive.maxHorizontalPartitions >= 2
 
     // Keyboard shortcuts work whenever the schedule has focus, so it takes focus back when a sheet closes.
@@ -176,12 +176,15 @@ private fun DesktopSchedule(
         sink(ScheduleEvent.ScrollSettled)
     }
     val weekStart = weekStartOf(state.visibleDate)
+    // With Plan for me off the panel only shows while a plan is open, and the week fills the window otherwise.
+    val planOpen = state.overlay !is ScheduleOverlay.None && state.overlay !is ScheduleOverlay.DatePicker
+    val panelOpen = state.planForMe || planOpen
 
     SupportingPaneScaffold(
         directive = directive,
         value = ThreePaneScaffoldValue(
             primary = PaneAdaptedValue.Expanded,
-            secondary = PaneAdaptedValue.Expanded,
+            secondary = if (panelOpen) PaneAdaptedValue.Expanded else PaneAdaptedValue.Hidden,
             tertiary = PaneAdaptedValue.Hidden,
         ),
         mainPane = {
