@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -72,6 +73,7 @@ fun FtBottomSheet(
         Column(
             modifier = modifier
                 .align(Alignment.BottomCenter)
+                .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .enterFrom(60.dp)
                 .pointerInput(Unit) { detectTapGestures { } }

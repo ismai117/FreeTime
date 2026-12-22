@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.semantics.Role
 
 fun Modifier.pressable(
@@ -20,6 +22,7 @@ fun Modifier.pressable(
     val pressed by interaction.collectIsPressedAsState()
     this
         .graphicsLayer { alpha = if (pressed) 0.55f else 1f }
+        .pointerHoverIcon(if (enabled) PointerIcon.Hand else PointerIcon.Default)
         .clickable(
             interactionSource = interaction,
             indication = null,

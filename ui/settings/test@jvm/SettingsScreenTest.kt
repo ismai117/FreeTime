@@ -1,5 +1,9 @@
 package org.freetime.ui.settings
 
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
@@ -106,6 +110,15 @@ class SettingsScreenTest {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithContentDescription("Back to schedule").performClick()
+
+        events.assertEvent(SettingsEvent.NavigateBack)
+    }
+
+    @Test
+    fun `GIVEN Settings WHEN Escape is pressed THEN it asks to go back`() = runComposeUiTest {
+        setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
+
+        onRoot().performKeyInput { pressKey(Key.Escape) }
 
         events.assertEvent(SettingsEvent.NavigateBack)
     }

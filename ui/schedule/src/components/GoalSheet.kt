@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,62 +35,69 @@ fun GoalSheet(
     goal: ScheduleOverlay.Goal,
     sink: (ScheduleEvent) -> Unit,
 ) {
+    FtBottomSheet(onDismiss = { sink(ScheduleEvent.Close) }, spacing = 16.dp) { GoalSheetContent(goal, sink) }
+}
+
+// Shown in a bottom sheet on phones and in the side panel on wide windows.
+@Composable
+fun ColumnScope.GoalSheetContent(
+    goal: ScheduleOverlay.Goal,
+    sink: (ScheduleEvent) -> Unit,
+) {
     val colors = FtTheme.colors
-    FtBottomSheet(onDismiss = { sink(ScheduleEvent.Close) }, spacing = 16.dp) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        FtText(
+            text = "What do you want time for?",
+            style = FtTheme.typography.title,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        FtIconButton(FtIcons.Close, "Close", onClick = {
+            sink(ScheduleEvent.Close)
+        }, modifier = Modifier.bleed(end = 12.dp))
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .background(colors.track, RoundedCornerShape(12.dp))
+                .padding(horizontal = 16.dp),
+            contentAlignment = Alignment.CenterStart,
         ) {
-            FtText(
-                text = "What do you want time for?",
-                style = FtTheme.typography.title,
-                modifier = Modifier.weight(1f).semantics { heading() },
-            )
-            FtIconButton(FtIcons.Close, "Close", onClick = {
-                sink(ScheduleEvent.Close)
-            }, modifier = Modifier.bleed(end = 12.dp))
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .background(colors.track, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 16.dp),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                FtTextField(
-                    value = goal.text,
-                    onValueChange = { sink(ScheduleEvent.GoalChanged(it)) },
-                    placeholder = "Say what, and how often",
-                    onDone = { sink(ScheduleEvent.FindTime) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            FtChipRow {
-                goal.examples.forEach { example ->
-                    FtChip(
-                        text = example,
-                        selected = example == goal.text,
-                        onClick = { sink(ScheduleEvent.GoalChanged(example)) },
-                    )
-                }
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FtPrimaryButton(if (goal.finding) "Finding time…" else "Find time", onClick = {
-                sink(ScheduleEvent.FindTime)
-            }, modifier = Modifier.fillMaxWidth())
-            FtText(
-                text = "Nothing is added until you say yes.",
-                style = FtTheme.typography.label,
-                color = colors.muted,
-                textAlign = TextAlign.Center,
+            FtTextField(
+                value = goal.text,
+                onValueChange = { sink(ScheduleEvent.GoalChanged(it)) },
+                placeholder = "Say what, and how often",
+                onDone = { sink(ScheduleEvent.FindTime) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        FtChipRow {
+            goal.examples.forEach { example ->
+                FtChip(
+                    text = example,
+                    selected = example == goal.text,
+                    onClick = { sink(ScheduleEvent.GoalChanged(example)) },
+                )
+            }
+        }
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        FtPrimaryButton(if (goal.finding) "Finding time…" else "Find time", onClick = {
+            sink(ScheduleEvent.FindTime)
+        }, modifier = Modifier.fillMaxWidth())
+        FtText(
+            text = "Nothing is added until you say yes.",
+            style = FtTheme.typography.label,
+            color = colors.muted,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
