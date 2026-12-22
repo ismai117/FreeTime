@@ -1,7 +1,7 @@
 # The Circuit screen keys used to navigate between ui/ modules.
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
 
 apply:
   - //templates/kotlin.module-template.yaml

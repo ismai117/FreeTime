@@ -1,6 +1,7 @@
 package org.freetime.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -88,7 +89,7 @@ fun SettingsScreen(
                 FtText("Appearance")
                 FtSegmentedControl(
                     options = listOf("Light", "Dark"),
-                    selectedIndex = if (state.themeMode == ThemeMode.DARK) 1 else 0,
+                    selectedIndex = if (state.showsDark()) 1 else 0,
                     onSelect = { sink(SettingsEvent.SetThemeMode(if (it == 1) ThemeMode.DARK else ThemeMode.LIGHT)) },
                     segmentWidth = 72.dp,
                 )
@@ -134,4 +135,11 @@ fun SettingsScreen(
             )
         }
     }
+}
+
+@Composable
+private fun SettingsState.showsDark(): Boolean = when (themeMode) {
+    ThemeMode.DARK -> true
+    ThemeMode.LIGHT -> false
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
 }

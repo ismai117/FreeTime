@@ -5,6 +5,7 @@ import settings.model.ThemeMode
 
 data class SettingsState(
     val rows: List<SettingsRow>,
+    // The saved choice. SYSTEM means follow the phone, which the screen works out.
     val themeMode: ThemeMode,
     val planForMe: Boolean,
     // Null when Plan for me is off.
