@@ -9,10 +9,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch or pull request cancels the run that is still going.
+# On a pull request, a newer push cancels the run that is still going. On main every merge
+# runs to the end, so each one gets a result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Actions are pinned to a commit, with the version in a comment, so a moved tag can't change what runs.
 jobs:

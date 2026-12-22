@@ -9,3 +9,5 @@ captures
 !**/module.xcodeproj/project.xcworkspace/
 **/xcshareddata/WorkspaceSettings.xcsettings
 xcuserdata
+# Recreated by every iOS build; "Module iosApp" is the scheme that's kept.
+**/xcshareddata/xcschemes/app.xcscheme
