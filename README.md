@@ -25,7 +25,7 @@ with what matters to you, and moves things around when life gets in the way.
 
 Every screen comes in light and dark. Switch between them in Settings.
 
-### On a phone
+### Mobile
 
 | | Light | Dark |
 | --- | --- | --- |
@@ -41,9 +41,9 @@ Every screen comes in light and dark. Switch between them in Settings.
 | **Settings** | <img src="docs/screenshots/settings-light.png" width="260"> | <img src="docs/screenshots/settings-dark.png" width="260"> |
 | **Getting the AI, in Settings** | <img src="docs/screenshots/get-ai-light.png" width="260"> | <img src="docs/screenshots/get-ai-dark.png" width="260"> |
 
-### On a computer
+### Desktop
 
-On a computer, FreeTime shows the whole week at once, with a panel beside it for Plan for me
+On desktop, FreeTime shows the whole week at once, with a panel beside it for Plan for me
 and for whatever plan you have open.
 
 | | Light | Dark |
