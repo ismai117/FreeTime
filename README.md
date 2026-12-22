@@ -1,16 +1,15 @@
 # FreeTime
 
-**Make the most of the time that's actually yours.**
+**Know where your time goes, and make the most of what's left.**
 
-Everyone has things they keep meaning to get to: learning a language, training Muay Thai,
-getting to the gym three times a week, finishing that book. The time is usually there.
-It's just scattered across the week in gaps you don't notice: an evening here, a free
-morning there, the hour between getting home and dinner.
+Most weeks go by without a clear picture of where the time went. FreeTime gives you that
+picture: how much of each day goes to work, to sleep and to the things you do every week,
+what you've planned, and how much time is really yours.
 
-FreeTime finds those gaps and helps you use them. Tell it once how your week looks (work,
-sleep, the things you do every week) and it shows you the time that's left. Then it helps
-you fill that time with what matters to you, and moves things around when life gets in
-the way.
+Then it helps you use that time well. Learning a language, training Muay Thai, getting to
+the gym three times a week, finishing that book: the time is usually there, just scattered
+across the week in gaps you don't notice. FreeTime finds those gaps, helps you fill them
+with what matters to you, and moves things around when life gets in the way.
 
 <p align="center">
   <img src="docs/screenshots/schedule-light.png" width="240" alt="The schedule in light mode">
@@ -40,34 +39,36 @@ Every screen comes in light and dark. Switch between them in Settings.
 
 ---
 
-## Built with
+## How it's made
 
-- **Android and iOS** from one codebase, using
+- **For Android phones and iPhones.** The same code runs on both, written in Kotlin with
   [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) and
   [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/).
-- **AI on the phone** with [Llamatik](https://github.com/llamatik/Llamatik), which runs
-  open models like [Gemma 4](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF) on the
-  device.
-- **[Ktor](https://ktor.io)** to download the AI model.
+- **AI that runs on your phone,** not on a server, using
+  [Llamatik](https://github.com/llamatik/Llamatik) and free AI models such as
+  [Gemma 4](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF).
+- **[Ktor](https://ktor.io)** downloads the AI model when you ask for it.
 - **Everything stays on your phone.** Your week, your plans and what you type into
-  "Plan for me" are kept on the device, and nothing is sent anywhere. The only thing
+  "Plan for me" are kept on the phone, and nothing is sent anywhere. The only thing
   FreeTime ever downloads is the AI model, and only when you ask for it.
 
-## Running it
-
-You don't need to install anything first. The `kotlin` script downloads what it needs the
-first time you run it.
-
-```sh
-./kotlin run -m androidApp     # run on Android
-./kotlin run -m iosApp         # run on iOS (needs a Mac with Xcode)
-./kotlin test                  # run the tests
-```
-
-You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
-
-### Which AI model
+## Which AI model
 
 FreeTime picks the model that suits the phone. Phones with 8 GB of memory or more get
 Gemma 4 E2B (2.8 GB), which gave the best answers in testing. Smaller phones get Qwen 3.5 2B
 (1.3 GB), which is lighter but less accurate.
+
+## Running it
+
+This part is for building the app yourself from this code.
+
+You don't need to install anything first. The first time you run the `kotlin` script, it
+downloads everything it needs to build the app.
+
+```sh
+./kotlin run -m androidApp     # run on an Android phone or emulator
+./kotlin run -m iosApp         # run on an iPhone or simulator (needs a Mac with Xcode)
+./kotlin test                  # run the tests
+```
+
+You can also open the project in IntelliJ IDEA or Android Studio and run it from there.
