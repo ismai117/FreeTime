@@ -8,13 +8,14 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.slack.circuit.test.TestEventSink
 import kotlin.test.Test
 import org.freetime.designsystem.FtTheme
 import routine.model.WEEKDAYS
 
 @OptIn(ExperimentalTestApi::class)
+// The phone layout: a phone-sized window.
 class OnboardingScreenTest {
     private val events = TestEventSink<OnboardingEvent>()
 
@@ -51,7 +52,7 @@ class OnboardingScreenTest {
     )
 
     @Test
-    fun `GIVEN the work step WHEN it shows THEN it asks about work with the step number`() = runComposeUiTest {
+    fun `GIVEN the work step WHEN it shows THEN it asks about work with the step number`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, workStep()) } }
 
         onNodeWithText("When are you at work?").assertIsDisplayed()
@@ -59,7 +60,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN the work step WHEN Continue is tapped THEN it asks to continue`() = runComposeUiTest {
+    fun `GIVEN the work step WHEN Continue is tapped THEN it asks to continue`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, workStep()) } }
 
         onNodeWithText("Continue").performClick()
@@ -68,7 +69,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN weekdays are workdays WHEN Monday is tapped THEN it asks to change Monday`() = runComposeUiTest {
+    fun `GIVEN weekdays are workdays WHEN Monday is tapped THEN it asks to change Monday`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, workStep()) } }
 
         onNodeWithContentDescription("Monday").assertIsSelected()
@@ -79,7 +80,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN any step WHEN back is tapped THEN it asks to go back`() = runComposeUiTest {
+    fun `GIVEN any step WHEN back is tapped THEN it asks to go back`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, workStep()) } }
 
         onNodeWithContentDescription("Back").performClick()
@@ -88,7 +89,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN the ideas step WHEN Cook is tapped THEN it asks to pick Cook`() = runComposeUiTest {
+    fun `GIVEN the ideas step WHEN Cook is tapped THEN it asks to pick Cook`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, ideasStep()) } }
 
         onNodeWithText("See my schedule").assertIsDisplayed()
@@ -98,7 +99,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN an idea of my own is typed WHEN Add is tapped THEN it asks to add it`() = runComposeUiTest {
+    fun `GIVEN an idea of my own is typed WHEN Add is tapped THEN it asks to add it`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, ideasStep(ownText = "Calligraphy")) } }
 
         onNodeWithText("Add").performClick()
@@ -107,7 +108,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN Gym is open WHEN Remove is tapped THEN it asks to remove it`() = runComposeUiTest {
+    fun `GIVEN Gym is open WHEN Remove is tapped THEN it asks to remove it`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, fixedStepWithGymOpen()) } }
 
         onNodeWithText("Remove").performClick()
@@ -116,7 +117,7 @@ class OnboardingScreenTest {
     }
 
     @Test
-    fun `GIVEN Gym is open WHEN Done is tapped THEN it asks to close it`() = runComposeUiTest {
+    fun `GIVEN Gym is open WHEN Done is tapped THEN it asks to close it`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { OnboardingScreen(Modifier, fixedStepWithGymOpen()) } }
 
         onNodeWithText("Done").performClick()

@@ -8,6 +8,8 @@ import org.freetime.ui.schedule.components.AgendaUi
 data class ScheduleState(
     val agenda: AgendaUi,
     val monthTitle: String,
+    // The day the user is looking at. The desktop week view shows the week it's in.
+    val visibleDate: LocalDate,
     val scrollRequest: ScrollRequest?,
     val overlay: ScheduleOverlay,
     val planForMe: Boolean,

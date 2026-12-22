@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -37,13 +38,7 @@ fun FreeDayBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             day.segments.forEach { segment ->
-                val color = when (segment.kind) {
-                    SegmentKind.Free -> colors.sun
-                    SegmentKind.TooShort -> colors.busy
-                    SegmentKind.Sleep -> colors.sleep
-                    SegmentKind.Fixed -> colors.fixed
-                    SegmentKind.Work -> colors.work
-                }
+                val color = segmentColor(segment.kind)
                 Box(
                     Modifier
                         .weight(segment.quarters.toFloat())
@@ -52,5 +47,17 @@ fun FreeDayBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+internal fun segmentColor(kind: SegmentKind): Color {
+    val colors = FtTheme.colors
+    return when (kind) {
+        SegmentKind.Free -> colors.sun
+        SegmentKind.TooShort -> colors.busy
+        SegmentKind.Sleep -> colors.sleep
+        SegmentKind.Fixed -> colors.fixed
+        SegmentKind.Work -> colors.work
     }
 }

@@ -10,13 +10,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.slack.circuit.test.TestEventSink
 import kotlin.test.Test
 import org.freetime.designsystem.FtTheme
 import settings.model.ThemeMode
 
 @OptIn(ExperimentalTestApi::class)
+// The phone layout: a phone-sized window.
 class SettingsScreenTest {
     private val events = TestEventSink<SettingsEvent>()
 
@@ -31,11 +32,12 @@ class SettingsScreenTest {
         themeMode = ThemeMode.LIGHT,
         planForMe = planForMe,
         aiModel = if (planForMe) aiModel else null,
+        selectedStep = null,
         eventSink = events,
     )
 
     @Test
-    fun `GIVEN a routine WHEN Settings shows THEN each row shows its value`() = runComposeUiTest {
+    fun `GIVEN a routine WHEN Settings shows THEN each row shows its value`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithText("09:00 to 17:00, Mon to Fri").assertIsDisplayed()
@@ -43,7 +45,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Settings WHEN a row is tapped THEN it asks to open that step`() = runComposeUiTest {
+    fun `GIVEN Settings WHEN a row is tapped THEN it asks to open that step`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithText("Sleep").performClick()
@@ -52,7 +54,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Plan for me is on WHEN its row is tapped THEN it asks to turn it off`() = runComposeUiTest {
+    fun `GIVEN Plan for me is on WHEN its row is tapped THEN it asks to turn it off`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state(planForMe = true)) } }
 
         onNodeWithText("Plan for me").performClick()
@@ -61,14 +63,14 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Plan for me is off WHEN Settings shows THEN the AI model row is hidden`() = runComposeUiTest {
+    fun `GIVEN Plan for me is off WHEN Settings shows THEN the AI model row is hidden`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state(planForMe = false)) } }
 
         onNodeWithText("AI model").assertDoesNotExist()
     }
 
     @Test
-    fun `GIVEN the AI model isn't on the phone WHEN Download is tapped THEN it asks to download`() = runComposeUiTest {
+    fun `GIVEN the AI model isn't on the phone WHEN Download is tapped THEN it asks to download`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithText("Download").performClick()
@@ -77,7 +79,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN the AI model is downloading WHEN Cancel is tapped THEN it asks to cancel`() = runComposeUiTest {
+    fun `GIVEN the AI model is downloading WHEN Cancel is tapped THEN it asks to cancel`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val downloading = AiModelUi("Downloading… 45% of 2.8 GB", AiModelAction.CANCEL, 0.45f)
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state(aiModel = downloading)) } }
 
@@ -88,7 +90,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN the light theme WHEN Dark is tapped THEN it asks for the dark theme`() = runComposeUiTest {
+    fun `GIVEN the light theme WHEN Dark is tapped THEN it asks for the dark theme`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithText("Dark").performClick()
@@ -97,7 +99,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Settings WHEN Onboarding is tapped THEN it asks to restart setup`() = runComposeUiTest {
+    fun `GIVEN Settings WHEN Onboarding is tapped THEN it asks to restart setup`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithText("Onboarding").performClick()
@@ -106,7 +108,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Settings WHEN back is tapped THEN it asks to go back`() = runComposeUiTest {
+    fun `GIVEN Settings WHEN back is tapped THEN it asks to go back`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onNodeWithContentDescription("Back to schedule").performClick()
@@ -115,7 +117,7 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Settings WHEN Escape is pressed THEN it asks to go back`() = runComposeUiTest {
+    fun `GIVEN Settings WHEN Escape is pressed THEN it asks to go back`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
         onRoot().performKeyInput { pressKey(Key.Escape) }

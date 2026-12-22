@@ -131,4 +131,16 @@ class SettingsPresenterTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun `GIVEN Settings on desktop WHEN a row is chosen THEN its step shows and closing it clears it`() = runTest {
+        presenterTestOf({ SettingsPresenter(navigator, routines, settings, model) }) {
+            awaitItem().eventSink(SettingsEvent.SelectStep(2))
+            awaitUntil { it.selectedStep == 2 }.eventSink(SettingsEvent.SelectStep(null))
+
+            awaitUntil { it.selectedStep == null }
+            navigator.assertGoToIsEmpty()
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

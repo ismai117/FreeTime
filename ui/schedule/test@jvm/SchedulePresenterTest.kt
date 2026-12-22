@@ -191,4 +191,15 @@ class SchedulePresenterTest {
             cancelAndIgnoreRemainingEvents()
         }
     }
+
+    @Test
+    fun `GIVEN the week view WHEN next week is tapped THEN it asks to go a week ahead`() = runTest {
+        schedule {
+            awaitItem().eventSink(ScheduleEvent.NextWeek)
+
+            val request = awaitUntil { it.scrollRequest != null }.scrollRequest
+            assertEquals(Now.date().plus(7, DateTimeUnit.DAY), request?.date)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
 }

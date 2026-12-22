@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -158,7 +159,6 @@ private fun DaySection(
     sink: (ScheduleEvent) -> Unit,
 ) {
     val colors = FtTheme.colors
-    val dayColor = if (day.isPast) colors.muted else colors.ink
     Column(Modifier.padding(bottom = 24.dp).semantics { contentDescription = day.description }) {
         day.weekRange?.let {
             FtText(
@@ -169,21 +169,7 @@ private fun DaySection(
             )
         }
         Row {
-            Column(Modifier.width(36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                FtText(day.weekdayShort, style = FtTheme.typography.caption, color = dayColor)
-                Box(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .then(if (day.isToday) Modifier.background(colors.ink, CircleShape) else Modifier),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    FtText(
-                        text = day.number,
-                        style = FtTheme.typography.headline.copy(fontWeight = FtTheme.typography.bodyMedium.fontWeight),
-                        color = if (day.isToday) colors.inverse else dayColor,
-                    )
-                }
-            }
+            DayBadge(day)
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 day.rows.forEach { row -> AgendaRowItem(row, day.date, reviewing, sink) }
@@ -192,20 +178,63 @@ private fun DaySection(
     }
 }
 
+// The weekday, and the date in a circle for today.
 @Composable
-private fun AgendaRowItem(
+fun DayBadge(day: AgendaDay, modifier: Modifier = Modifier) {
+    val colors = FtTheme.colors
+    val dayColor = if (day.isPast) colors.muted else colors.ink
+    Column(modifier.width(36.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        FtText(day.weekdayShort, style = FtTheme.typography.caption, color = dayColor)
+        Box(
+            modifier = Modifier
+                .size(36.dp)
+                .then(if (day.isToday) Modifier.background(colors.ink, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            FtText(
+                text = day.number,
+                style = FtTheme.typography.headline.copy(fontWeight = FtTheme.typography.bodyMedium.fontWeight),
+                color = if (day.isToday) colors.inverse else dayColor,
+            )
+        }
+    }
+}
+
+// compact stacks the time under the name, for the narrow day columns of the desktop week view.
+@Composable
+fun AgendaRowItem(
     row: AgendaRow,
     date: LocalDate,
     reviewing: Boolean,
     sink: (ScheduleEvent) -> Unit,
+    compact: Boolean = false,
 ) {
     val colors = FtTheme.colors
     val shape = RoundedCornerShape(12.dp)
-    val base = Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(shape)
+    // In the week grid the block's size comes from its times, so it fills the space it's given.
+    val base = if (compact) {
+        Modifier.fillMaxSize().clip(
+            shape,
+        )
+    } else {
+        Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(shape)
+    }
     when (row.kind) {
-        SlotKind.Work -> Block(row, base.background(colors.workBackground), colors.workText, colors.workText)
+        SlotKind.Work -> Block(
+            row,
+            base.background(colors.workBackground),
+            colors.workText,
+            colors.workText,
+            compact = compact,
+        )
 
-        SlotKind.Fixed -> Block(row, base.background(colors.fixedBackground), colors.fixedText, colors.fixedText)
+        SlotKind.Fixed -> Block(
+            row,
+            base.background(colors.fixedBackground),
+            colors.fixedText,
+            colors.fixedText,
+            compact = compact,
+        )
 
         SlotKind.Plan -> Block(
             row = row,
@@ -214,6 +243,7 @@ private fun AgendaRowItem(
                 .pressable(onClick = { row.planId?.let { sink(ScheduleEvent.TapPlan(it, date)) } }),
             nameColor = colors.onSun,
             timeColor = colors.onSun,
+            compact = compact,
         )
 
         SlotKind.Moved -> Block(
@@ -222,57 +252,105 @@ private fun AgendaRowItem(
             nameColor = colors.muted,
             timeColor = colors.muted,
             strike = true,
+            compact = compact,
         )
 
-        SlotKind.Free -> Row(
-            modifier = base
-                .background(colors.tint)
-                .pressable(
-                    onClick = { sink(ScheduleEvent.TapFreeTime(date, row.start, row.end)) },
-                    onClickLabel = "Add something",
-                )
-                .semantics(mergeDescendants = true) {
-                    contentDescription =
-                        "${row.length} free from ${clock(row.start)}. Add something"
+        SlotKind.Free -> if (compact) {
+            Column(
+                modifier = base
+                    .background(colors.tint)
+                    .pressable(
+                        onClick = { sink(ScheduleEvent.TapFreeTime(date, row.start, row.end)) },
+                        onClickLabel = "Add something",
+                    )
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "${row.length} free from ${clock(row.start)}. Add something"
+                    }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FtIcon(FtIcons.Plus, size = 14.dp)
+                    FtText("${row.length} free", style = FtTheme.typography.label)
                 }
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+                FtText(row.time, style = FtTheme.typography.caption, color = colors.muted)
+            }
+        } else {
             Row(
-                modifier = Modifier.weight(1f).bleed(start = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = base
+                    .background(colors.tint)
+                    .pressable(
+                        onClick = { sink(ScheduleEvent.TapFreeTime(date, row.start, row.end)) },
+                        onClickLabel = "Add something",
+                    )
+                    .semantics(mergeDescendants = true) {
+                        contentDescription =
+                            "${row.length} free from ${clock(row.start)}. Add something"
+                    }
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                FtIcon(FtIcons.Plus)
-                FtText("${row.length} free", style = FtTheme.typography.bodyMedium)
+                Row(
+                    modifier = Modifier.weight(1f).bleed(start = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FtIcon(FtIcons.Plus)
+                    FtText("${row.length} free", style = FtTheme.typography.bodyMedium)
+                }
+                FtText(row.time, style = FtTheme.typography.label, color = colors.muted)
             }
-            FtText(row.time, style = FtTheme.typography.label, color = colors.muted)
         }
 
-        SlotKind.Suggested -> Row(
-            modifier = base
-                .border(1.5.dp, colors.sun, shape)
-                .padding(start = 16.dp, end = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            FtText(row.name, style = FtTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
-            FtText(
-                text = row.time,
-                style = FtTheme.typography.label,
-                modifier = Modifier.padding(end = if (reviewing) 0.dp else 12.dp),
-            )
-            if (reviewing) {
-                Box(
-                    modifier = Modifier
-                        .bleed(start = 10.dp)
-                        .size(width = 40.dp, height = 44.dp)
-                        .pressable(onClick = { row.suggestionId?.let { sink(ScheduleEvent.DropSuggestion(it)) } })
-                        .semantics { contentDescription = "Drop this session" },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    FtIcon(FtIcons.Close, size = 16.dp)
+        SlotKind.Suggested -> if (compact) {
+            Column(
+                modifier = base
+                    .border(1.5.dp, colors.sun, shape)
+                    .then(
+                        if (reviewing) {
+                            Modifier.pressable(
+                                onClick = { row.suggestionId?.let { sink(ScheduleEvent.DropSuggestion(it)) } },
+                                onClickLabel = "Drop this session",
+                            )
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                FtText(row.name, style = FtTheme.typography.label, maxLines = 1)
+                FtText(row.time, style = FtTheme.typography.caption)
+            }
+        } else {
+            Row(
+                modifier = base
+                    .border(1.5.dp, colors.sun, shape)
+                    .padding(start = 16.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                FtText(row.name, style = FtTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.weight(1f))
+                FtText(
+                    text = row.time,
+                    style = FtTheme.typography.label,
+                    modifier = Modifier.padding(end = if (reviewing) 0.dp else 12.dp),
+                )
+                if (reviewing) {
+                    Box(
+                        modifier = Modifier
+                            .bleed(start = 10.dp)
+                            .size(width = 40.dp, height = 44.dp)
+                            .pressable(onClick = { row.suggestionId?.let { sink(ScheduleEvent.DropSuggestion(it)) } })
+                            .semantics { contentDescription = "Drop this session" },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        FtIcon(FtIcons.Close, size = 16.dp)
+                    }
                 }
             }
         }
@@ -288,7 +366,24 @@ private fun Block(
     nameColor: Color,
     timeColor: Color,
     strike: Boolean = false,
+    compact: Boolean = false,
 ) {
+    if (compact) {
+        Column(
+            modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            FtText(
+                text = row.name,
+                style = FtTheme.typography.label,
+                color = nameColor,
+                maxLines = 1,
+                textDecoration = if (strike) TextDecoration.LineThrough else null,
+            )
+            FtText(row.time, style = FtTheme.typography.caption, color = timeColor)
+        }
+        return
+    }
     Row(
         modifier = modifier.padding(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),

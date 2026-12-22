@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runDesktopComposeUiTest
 import com.slack.circuit.test.TestEventSink
 import kotlin.test.Test
 import org.freetime.designsystem.FtTheme
@@ -19,6 +19,7 @@ import schedule.model.Now
 import schedule.model.Week
 
 @OptIn(ExperimentalTestApi::class)
+// The phone layout: a phone-sized window, where the schedule is the day-by-day list.
 class ScheduleScreenTest {
     private val events = TestEventSink<ScheduleEvent>()
     private val today = Now.date()
@@ -38,6 +39,7 @@ class ScheduleScreenTest {
     private fun state(overlay: ScheduleOverlay = ScheduleOverlay.None, planForMe: Boolean = true) = ScheduleState(
         agenda = agenda,
         monthTitle = "December",
+        visibleDate = today,
         scrollRequest = null,
         overlay = overlay,
         planForMe = planForMe,
@@ -46,7 +48,7 @@ class ScheduleScreenTest {
     )
 
     @Test
-    fun `GIVEN Plan for me is on WHEN the ask bar is tapped THEN it asks to open Plan for me`() = runComposeUiTest {
+    fun `GIVEN Plan for me is on WHEN the ask bar is tapped THEN it asks to open Plan for me`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
 
         onNodeWithText("What do you want time for?").performClick()
@@ -55,14 +57,14 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN Plan for me is off WHEN the schedule shows THEN the ask bar is hidden`() = runComposeUiTest {
+    fun `GIVEN Plan for me is off WHEN the schedule shows THEN the ask bar is hidden`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state(planForMe = false)) } }
 
         onNodeWithText("What do you want time for?").assertDoesNotExist()
     }
 
     @Test
-    fun `GIVEN the schedule WHEN Settings is tapped THEN it asks to open Settings`() = runComposeUiTest {
+    fun `GIVEN the schedule WHEN Settings is tapped THEN it asks to open Settings`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
 
         onNodeWithContentDescription("Settings").performClick()
@@ -71,7 +73,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN a free evening WHEN it is tapped THEN it asks to add a plan from 5pm`() = runComposeUiTest {
+    fun `GIVEN a free evening WHEN it is tapped THEN it asks to add a plan from 5pm`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
 
         onAllNodesWithText("5 h free").onFirst().performClick()
@@ -80,7 +82,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN a new plan WHEN Add is tapped THEN it asks to save it`() = runComposeUiTest {
+    fun `GIVEN a new plan WHEN Add is tapped THEN it asks to save it`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val sheet = ScheduleOverlay.PlanSheet(
             name = "Muay Thai",
             ideas = listOf("Muay Thai", "Read"),
@@ -101,7 +103,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN a saved plan is open WHEN Can't make it is tapped THEN it asks for another time`() = runComposeUiTest {
+    fun `GIVEN a saved plan is open WHEN Can't make it is tapped THEN it asks for another time`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val sheet = ScheduleOverlay.PlanSheet(
             name = "Read",
             ideas = listOf("Muay Thai", "Read"),
@@ -122,7 +124,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN Plan for me is open WHEN Find time is tapped THEN it asks to find time`() = runComposeUiTest {
+    fun `GIVEN Plan for me is open WHEN Find time is tapped THEN it asks to find time`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val goal = ScheduleOverlay.Goal("Muay Thai, 3 times a week", listOf("Read twice a week"), finding = false)
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state(goal)) } }
 
@@ -133,7 +135,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN Plan for me is finding time WHEN it shows THEN the button says so`() = runComposeUiTest {
+    fun `GIVEN Plan for me is finding time WHEN it shows THEN the button says so`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val goal = ScheduleOverlay.Goal("Muay Thai, 3 times a week", emptyList(), finding = true)
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state(goal)) } }
 
@@ -141,7 +143,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN suggested sessions WHEN Not now is tapped THEN it asks to close without adding`() = runComposeUiTest {
+    fun `GIVEN suggested sessions WHEN Not now is tapped THEN it asks to close without adding`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val review = ScheduleOverlay.Review(
             title = "Muay Thai, 3 times a week",
             why = "These times are free around your plans. Add them?",
@@ -157,7 +159,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN suggested sessions WHEN they are accepted THEN it asks to add them`() = runComposeUiTest {
+    fun `GIVEN suggested sessions WHEN they are accepted THEN it asks to add them`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val review = ScheduleOverlay.Review(
             title = "Muay Thai, 3 times a week",
             why = "These times are free around your plans. Add them?",
@@ -172,7 +174,7 @@ class ScheduleScreenTest {
     }
 
     @Test
-    fun `GIVEN a suggested move WHEN Move it is tapped THEN it asks to move the plan`() = runComposeUiTest {
+    fun `GIVEN a suggested move WHEN Move it is tapped THEN it asks to move the plan`() = runDesktopComposeUiTest(width = 400, height = 860) {
         val move = ScheduleOverlay.Move("Move Read to Thursday?", "Same time, and nothing else is planned then.")
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state(move)) } }
 

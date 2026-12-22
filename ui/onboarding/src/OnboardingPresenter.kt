@@ -42,7 +42,8 @@ fun OnboardingPresenter(
     var fixedField by rememberSaveable { mutableStateOf(TimeField.Start) }
     var ownText by rememberSaveable { mutableStateOf("") }
 
-    val freeDay = remember(routine, step) { if (step == OnboardingStep.IDEAS) freeDay(routine) else null }
+    // Phones show this on the last step; desktop shows it beside every step.
+    val freeDay = remember(routine) { freeDay(routine) }
     val openFixed = routine.fixed.firstOrNull { it.id == openFixedId }
 
     fun update(transform: (Routine) -> Routine) = routineRepository.update(transform)

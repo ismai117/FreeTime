@@ -13,6 +13,10 @@ sealed interface ScheduleEvent : CircuitUiEvent {
 
     data object NextDay : ScheduleEvent
 
+    data object PreviousWeek : ScheduleEvent
+
+    data object NextWeek : ScheduleEvent
+
     data object GoToToday : ScheduleEvent
 
     data object OpenSettings : ScheduleEvent
