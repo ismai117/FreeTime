@@ -1,7 +1,7 @@
 # Theme (colours, Geist type) and the components more than one screen uses.
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
 
 apply:
   - //templates/compose.module-template.yaml

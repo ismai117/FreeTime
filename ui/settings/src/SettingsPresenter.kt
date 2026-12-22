@@ -4,7 +4,6 @@ import ai.model.ModelInfo
 import ai.model.ModelProblem
 import ai.model.ModelState
 import ai.repository.LocalModelRepository
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
@@ -32,15 +31,11 @@ fun SettingsPresenter(
     val chosenTheme = settingsRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
     val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: true
     val modelState = localModelRepository.state.collectAsState().value
-    val systemDark = isSystemInDarkTheme()
     val rows = remember(routine) { settingsRows(routine) }
 
     return SettingsState(
         rows = rows,
-        themeMode = when (chosenTheme) {
-            ThemeMode.SYSTEM -> if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
-            else -> chosenTheme
-        },
+        themeMode = chosenTheme,
         planForMe = planForMe,
         aiModel = if (planForMe) aiModelUi(localModelRepository.model, modelState) else null,
     ) { event ->
@@ -75,9 +70,7 @@ private fun settingsRows(routine: Routine): List<SettingsRow> {
             value = if (work.days.isEmpty()) {
                 "Not set"
             } else {
-                "${clock(
-                    work.start,
-                )} to ${clock(work.end)}, ${describeDays(work.days)}"
+                "${clock(work.start)} to ${clock(work.end)}, ${describeDays(work.days)}"
             },
             step = 1,
         ),

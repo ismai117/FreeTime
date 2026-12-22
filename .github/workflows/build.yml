@@ -63,7 +63,7 @@ jobs:
           restore-keys: ${{ runner.os }}-kotlin-
 
       - name: Run tests
-        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -p android
+        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -p android -p jvm
 
   build-android:
     name: Build Android

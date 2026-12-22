@@ -2,6 +2,7 @@ modules:
   - ./androidApp
   - ./core/circuit
   - ./core/screenkeys
+  - ./core/testing
   - ./data/data-ai
   - ./data/data-common
   - ./data/data-routine

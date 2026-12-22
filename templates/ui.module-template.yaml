@@ -8,6 +8,16 @@ dependencies:
   - //core/screenkeys
   - //designsystem
 
+# Presenter and screen tests run on the JVM (test@jvm), where Compose needs no device or simulator.
+test-dependencies:
+  - $libs.circuit.test
+  - $libs.kotlinx.coroutines.test
+
+test-dependencies@jvm:
+  - //core/testing
+  - $compose.uiTest
+  - $compose.desktop.currentOs
+
 settings:
   kotlin:
     # Metro has to run before the Compose compiler so it can inject @Composable functions.
