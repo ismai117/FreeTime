@@ -40,39 +40,6 @@ Every screen comes in light and dark. Switch between them in Settings.
 
 ---
 
-## To do
-
-FreeTime will keep growing. This is what's planned, roughly in order. Nothing here goes
-in at the cost of keeping the app simple.
-
-### AI
-
-- [x] **Understand what you ask for in your own words,** with an AI model that runs on
-      the phone, so your schedule never leaves the device.
-- [x] **Get the AI model from Settings,** and remove it again to free the space.
-- [ ] **Let the agent act, not just suggest.** For example, "move everything on Thursday
-      evening to the weekend" or "I'm away Friday, rework my week".
-
-### Flexibility
-
-- [ ] **Change the schedule in one step.** Edit, move or skip anything, a single day or
-      every week, without going back through setup.
-- [ ] **Handle one-off changes to the routine.** A day off, a late shift or a holiday
-      should change that day, not the whole routine.
-- [ ] **Drag plans to move them** on the schedule.
-
-### Understanding your time
-
-- [ ] **Your day, as it really is.** A clear picture of where your time goes across a day
-      and a week: work, routine, plans and what's left.
-- [ ] **Things to improve.** Spot patterns, like plans that keep getting moved, days with
-      no free time at all, or goals that haven't had a session in weeks, and suggest small
-      changes.
-- [ ] **Progress on goals.** Track how many hours went into "Muay Thai" or "learn to code"
-      this week compared to what you aimed for.
-
----
-
 ## Built with
 
 - **Android and iOS** from one codebase, using
