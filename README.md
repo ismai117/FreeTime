@@ -25,6 +25,8 @@ with what matters to you, and moves things around when life gets in the way.
 
 Every screen comes in light and dark. Switch between them in Settings.
 
+### On a phone
+
 | | Light | Dark |
 | --- | --- | --- |
 | **Set up: work hours** | <img src="docs/screenshots/setup-work-light.png" width="260"> | <img src="docs/screenshots/setup-work-dark.png" width="260"> |
@@ -38,6 +40,22 @@ Every screen comes in light and dark. Switch between them in Settings.
 | **Jump to any date** | <img src="docs/screenshots/date-picker-light.png" width="260"> | <img src="docs/screenshots/date-picker-dark.png" width="260"> |
 | **Settings** | <img src="docs/screenshots/settings-light.png" width="260"> | <img src="docs/screenshots/settings-dark.png" width="260"> |
 | **Getting the AI, in Settings** | <img src="docs/screenshots/get-ai-light.png" width="260"> | <img src="docs/screenshots/get-ai-dark.png" width="260"> |
+
+### On a computer
+
+On a computer, FreeTime shows the whole week at once, with a panel beside it for Plan for me
+and for whatever plan you have open.
+
+| | Light | Dark |
+| --- | --- | --- |
+| **Set up: work hours, with your day shown beside it** | <img src="docs/screenshots/desktop-setup-work-light.png" width="400"> | <img src="docs/screenshots/desktop-setup-work-dark.png" width="400"> |
+| **Set up: what you'd do with free time** | <img src="docs/screenshots/desktop-setup-ideas-light.png" width="400"> | <img src="docs/screenshots/desktop-setup-ideas-dark.png" width="400"> |
+| **Your week, with Plan for me beside it** | <img src="docs/screenshots/desktop-schedule-light.png" width="400"> | <img src="docs/screenshots/desktop-schedule-dark.png" width="400"> |
+| **Adding a plan to a free slot** | <img src="docs/screenshots/desktop-add-plan-light.png" width="400"> | <img src="docs/screenshots/desktop-add-plan-dark.png" width="400"> |
+| **A plan, clicked open** | <img src="docs/screenshots/desktop-plan-light.png" width="400"> | <img src="docs/screenshots/desktop-plan-dark.png" width="400"> |
+| **"Can't make it": FreeTime finds another time** | <img src="docs/screenshots/desktop-move-light.png" width="400"> | <img src="docs/screenshots/desktop-move-dark.png" width="400"> |
+| **Suggested sessions, before anything is added** | <img src="docs/screenshots/desktop-suggestions-light.png" width="400"> | <img src="docs/screenshots/desktop-suggestions-dark.png" width="400"> |
+| **Settings, with the part you're changing beside the list** | <img src="docs/screenshots/desktop-settings-light.png" width="400"> | <img src="docs/screenshots/desktop-settings-dark.png" width="400"> |
 
 ---
 
