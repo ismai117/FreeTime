@@ -14,7 +14,7 @@ test-dependencies:
   - $libs.kotlinx.coroutines.test
 
 test-dependencies@jvm:
-  - //core/testing
+  - //test-fixtures
   - $compose.uiTest
   - $compose.desktop.currentOs
 

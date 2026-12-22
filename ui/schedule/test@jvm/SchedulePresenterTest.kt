@@ -11,11 +11,11 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
-import org.freetime.core.testing.FakeGoalRepository
-import org.freetime.core.testing.FakePlanRepository
-import org.freetime.core.testing.FakeRoutineRepository
-import org.freetime.core.testing.FakeSettingsRepository
-import org.freetime.core.testing.awaitUntil
+import org.freetime.testfixtures.FakeGoalRepository
+import org.freetime.testfixtures.FakePlanRepository
+import org.freetime.testfixtures.FakeRoutineRepository
+import org.freetime.testfixtures.FakeSettingsRepository
+import org.freetime.testfixtures.awaitUntil
 import routine.model.Routine
 import routine.model.WorkHours
 import schedule.model.Now

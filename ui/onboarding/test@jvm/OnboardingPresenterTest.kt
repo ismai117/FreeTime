@@ -9,8 +9,8 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import org.freetime.core.screenkeys.OnboardingScreenKey
 import org.freetime.core.screenkeys.ScheduleScreenKey
-import org.freetime.core.testing.FakeRoutineRepository
-import org.freetime.core.testing.awaitUntil
+import org.freetime.testfixtures.FakeRoutineRepository
+import org.freetime.testfixtures.awaitUntil
 import org.freetime.designsystem.TimeField
 import routine.model.Routine
 import routine.model.WEEKDAYS

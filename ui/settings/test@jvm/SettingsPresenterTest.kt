@@ -9,10 +9,10 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.test.runTest
 import org.freetime.core.screenkeys.OnboardingScreenKey
 import org.freetime.core.screenkeys.SettingsScreenKey
-import org.freetime.core.testing.FakeLocalModelRepository
-import org.freetime.core.testing.FakeRoutineRepository
-import org.freetime.core.testing.FakeSettingsRepository
-import org.freetime.core.testing.awaitUntil
+import org.freetime.testfixtures.FakeLocalModelRepository
+import org.freetime.testfixtures.FakeRoutineRepository
+import org.freetime.testfixtures.FakeSettingsRepository
+import org.freetime.testfixtures.awaitUntil
 import routine.model.FixedItem
 import routine.model.Routine
 import routine.model.WEEKDAYS

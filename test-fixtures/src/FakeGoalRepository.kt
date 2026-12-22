@@ -1,4 +1,4 @@
-package org.freetime.core.testing
+package org.freetime.testfixtures
 
 import schedule.model.Goal
 import schedule.model.readGoal
