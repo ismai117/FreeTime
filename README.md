@@ -1,5 +1,7 @@
 # FreeTime
 
+![Under development](https://img.shields.io/badge/status-under%20development-orange)
+
 **Know where your time goes, and make the most of what's left.**
 
 Most weeks go by without a clear picture of where the time went. FreeTime gives you that
