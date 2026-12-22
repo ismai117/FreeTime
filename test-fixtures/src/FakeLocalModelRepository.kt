@@ -1,4 +1,4 @@
-package org.freetime.core.testing
+package org.freetime.testfixtures
 
 import ai.model.ModelInfo
 import ai.model.ModelState
