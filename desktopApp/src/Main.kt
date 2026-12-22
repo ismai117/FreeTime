@@ -16,8 +16,9 @@ fun main() = application {
         title = "FreeTime",
         state = rememberWindowState(size = DpSize(1100.dp, 760.dp)),
     ) {
-        // Narrow enough to show the phone layout, wide enough that nothing gets cut off.
-        window.minimumSize = Dimension(360, 600)
+        // Never narrower than the adaptive library's expanded width (840 dp), so the screens always
+        // use their desktop layout.
+        window.minimumSize = Dimension(900, 640)
         app()
     }
 }
