@@ -1,6 +1,5 @@
 package org.freetime.ui.schedule
 
-import ai.repository.AiSettingsRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -48,6 +47,7 @@ import schedule.model.propose
 import schedule.model.timeline
 import schedule.repository.GoalRepository
 import schedule.repository.PlanRepository
+import settings.repository.SettingsRepository
 import kotlin.math.abs
 
 private val GOAL_EXAMPLES = listOf("Muay Thai, 3 times a week", "Learn to code, 3 hours a week", "Read twice a week")
@@ -80,13 +80,13 @@ fun SchedulePresenter(
     routineRepository: RoutineRepository,
     planRepository: PlanRepository,
     goalRepository: GoalRepository,
-    aiSettingsRepository: AiSettingsRepository,
+    settingsRepository: SettingsRepository,
 ): ScheduleState {
     val scope = rememberCoroutineScope()
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val plans = planRepository.plans.collectAsState().value ?: emptyList()
     val week = remember(routine, plans) { Week(routine, plans) }
-    val planForMe = aiSettingsRepository.planForMeEnabled.collectAsState().value ?: false
+    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: false
 
     var today by remember { mutableStateOf(Now.date()) }
     var now by remember { mutableIntStateOf(Now.minutes()) }

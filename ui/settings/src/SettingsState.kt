@@ -1,7 +1,7 @@
 package org.freetime.ui.settings
 
-import appearance.model.ThemeMode
 import com.slack.circuit.runtime.CircuitUiState
+import settings.model.ThemeMode
 
 data class SettingsState(
     val rows: List<SettingsRow>,

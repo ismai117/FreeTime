@@ -21,7 +21,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import appearance.model.ThemeMode
 import com.slack.circuit.codegen.annotations.CircuitInject
 import dev.zacsweers.metro.AppScope
 import org.freetime.core.screenkeys.SettingsScreenKey
@@ -35,6 +34,7 @@ import org.freetime.designsystem.FtTextButton
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.bleed
 import org.freetime.ui.settings.components.AiModelRow
+import settings.model.ThemeMode
 
 @CircuitInject(SettingsScreenKey::class, AppScope::class)
 @Composable

@@ -8,8 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import appearance.model.ThemeMode
-import appearance.repository.AppearanceRepository
 import com.slack.circuit.foundation.Circuit
 import dev.zacsweers.metro.Inject
 import org.freetime.core.circuit.CircuitNavHost
@@ -21,18 +19,20 @@ import org.freetime.designsystem.LightColors
 import org.jetbrains.compose.reload.DevelopmentEntryPoint
 import routine.repository.RoutineRepository
 import schedule.repository.PlanRepository
+import settings.model.ThemeMode
+import settings.repository.SettingsRepository
 
 @Inject
 class App(
     private val circuit: Circuit,
-    private val appearanceRepository: AppearanceRepository,
+    private val settingsRepository: SettingsRepository,
     private val routineRepository: RoutineRepository,
     private val planRepository: PlanRepository,
 ) {
     @Composable
     @DevelopmentEntryPoint
     operator fun invoke() {
-        val themeMode = appearanceRepository.themeMode.collectAsState().value
+        val themeMode = settingsRepository.themeMode.collectAsState().value
         val routine = routineRepository.routine.collectAsState().value
         val plans = planRepository.plans.collectAsState().value
         val systemDark = isSystemInDarkTheme()

@@ -3,16 +3,16 @@ modules:
   - ./core/circuit
   - ./core/screenkeys
   - ./data/data-ai
-  - ./data/data-appearance
   - ./data/data-common
   - ./data/data-routine
   - ./data/data-schedule
+  - ./data/data-settings
   - ./data/database
   - ./designsystem
   - ./domain/domain-ai
-  - ./domain/domain-appearance
   - ./domain/domain-routine
   - ./domain/domain-schedule
+  - ./domain/domain-settings
   - ./iosApp
   - ./network
   - ./shared

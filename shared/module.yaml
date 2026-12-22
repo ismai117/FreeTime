@@ -14,15 +14,15 @@ dependencies:
   - //designsystem: exported
   - //network
   - //data/data-ai
-  - //data/data-appearance
   - //data/data-common: exported
   - //data/data-routine
   - //data/data-schedule
+  - //data/data-settings
   - //data/database
   - //domain/domain-ai: exported
-  - //domain/domain-appearance: exported
   - //domain/domain-routine: exported
   - //domain/domain-schedule: exported
+  - //domain/domain-settings: exported
   - //ui/onboarding
   - //ui/schedule
   - //ui/settings

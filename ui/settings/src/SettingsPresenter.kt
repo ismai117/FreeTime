@@ -3,14 +3,11 @@ package org.freetime.ui.settings
 import ai.model.ModelInfo
 import ai.model.ModelProblem
 import ai.model.ModelState
-import ai.repository.AiSettingsRepository
 import ai.repository.LocalModelRepository
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
-import appearance.model.ThemeMode
-import appearance.repository.AppearanceRepository
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
@@ -20,29 +17,29 @@ import routine.model.Routine
 import routine.model.clock
 import routine.model.describeDays
 import routine.repository.RoutineRepository
+import settings.model.ThemeMode
+import settings.repository.SettingsRepository
 
 @CircuitInject(SettingsScreenKey::class, AppScope::class)
 @Composable
 fun SettingsPresenter(
     navigator: Navigator,
     routineRepository: RoutineRepository,
-    appearanceRepository: AppearanceRepository,
-    aiSettingsRepository: AiSettingsRepository,
+    settingsRepository: SettingsRepository,
     localModelRepository: LocalModelRepository,
 ): SettingsState {
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
-    val chosenTheme = appearanceRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
-    val planForMe = aiSettingsRepository.planForMeEnabled.collectAsState().value ?: true
+    val chosenTheme = settingsRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
+    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: true
     val modelState = localModelRepository.state.collectAsState().value
     val systemDark = isSystemInDarkTheme()
     val rows = remember(routine) { settingsRows(routine) }
 
     return SettingsState(
         rows = rows,
-        themeMode = if (chosenTheme ==
-            ThemeMode.SYSTEM
-        ) if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT else {
-            chosenTheme
+        themeMode = when (chosenTheme) {
+            ThemeMode.SYSTEM -> if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
+            else -> chosenTheme
         },
         planForMe = planForMe,
         aiModel = if (planForMe) aiModelUi(localModelRepository.model, modelState) else null,
@@ -50,9 +47,9 @@ fun SettingsPresenter(
         when (event) {
             is SettingsEvent.OpenSetupStep -> navigator.goTo(OnboardingScreenKey(event.step, fromSettings = true))
 
-            is SettingsEvent.SetThemeMode -> appearanceRepository.setThemeMode(event.mode)
+            is SettingsEvent.SetThemeMode -> settingsRepository.setThemeMode(event.mode)
 
-            is SettingsEvent.SetPlanForMe -> aiSettingsRepository.setPlanForMeEnabled(event.enabled)
+            is SettingsEvent.SetPlanForMe -> settingsRepository.setPlanForMeEnabled(event.enabled)
 
             is SettingsEvent.AiModel -> when (event.action) {
                 AiModelAction.DOWNLOAD, AiModelAction.CONTINUE, AiModelAction.TRY_AGAIN ->

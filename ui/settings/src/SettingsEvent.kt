@@ -1,7 +1,7 @@
 package org.freetime.ui.settings
 
-import appearance.model.ThemeMode
 import com.slack.circuit.runtime.CircuitUiEvent
+import settings.model.ThemeMode
 
 sealed interface SettingsEvent : CircuitUiEvent {
     data class OpenSetupStep(val step: Int) : SettingsEvent
