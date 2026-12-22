@@ -1,0 +1,14 @@
+appId: org.freetime
+name: Move a plan with Can't make it
+---
+- runFlow: subflows/set-up.yaml
+- tapOn:
+    text: ".* free"
+    index: 0
+- tapOn: "See friends"
+- tapOn: "Add to .*"
+- tapOn: "See friends"
+- tapOn: "Can't make it, find another time"
+- assertVisible: "Move See friends to .*"
+- tapOn: "Move it"
+- assertNotVisible: "Move it"
