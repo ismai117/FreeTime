@@ -6,8 +6,12 @@ import ai.model.ModelState
 import ai.repository.LocalModelRepository
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
+import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
 import org.freetime.core.screenkeys.OnboardingScreenKey
@@ -29,7 +33,8 @@ fun SettingsPresenter(
 ): SettingsState {
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val chosenTheme = settingsRepository.themeMode.collectAsState().value ?: ThemeMode.SYSTEM
-    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: true
+    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: false
+    var selectedStep by rememberRetained { mutableStateOf<Int?>(null) }
     val modelState = localModelRepository.state.collectAsState().value
     val rows = remember(routine) { settingsRows(routine) }
 
@@ -38,9 +43,12 @@ fun SettingsPresenter(
         themeMode = chosenTheme,
         planForMe = planForMe,
         aiModel = if (planForMe) aiModelUi(localModelRepository.model, modelState) else null,
+        selectedStep = selectedStep,
     ) { event ->
         when (event) {
             is SettingsEvent.OpenSetupStep -> navigator.goTo(OnboardingScreenKey(event.step, fromSettings = true))
+
+            is SettingsEvent.SelectStep -> selectedStep = event.step
 
             is SettingsEvent.SetThemeMode -> settingsRepository.setThemeMode(event.mode)
 

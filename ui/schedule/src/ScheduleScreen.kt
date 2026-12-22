@@ -6,18 +6,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.SupportingPaneScaffold
 import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldValue
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
@@ -55,11 +53,15 @@ import org.freetime.ui.schedule.components.DatePickerCard
 import org.freetime.ui.schedule.components.GoalSheet
 import org.freetime.ui.schedule.components.GoalSheetContent
 import org.freetime.ui.schedule.components.MoveCard
+import org.freetime.ui.schedule.components.PlanForMePrompt
 import org.freetime.ui.schedule.components.PlanSheet
 import org.freetime.ui.schedule.components.PlanSheetContent
 import org.freetime.ui.schedule.components.ReviewCard
 import org.freetime.ui.schedule.components.ScheduleHeader
 import org.freetime.ui.schedule.components.SidePanel
+import org.freetime.ui.schedule.components.WeekView
+import org.freetime.ui.schedule.components.weekStartOf
+import org.freetime.ui.schedule.components.weekTitle
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @CircuitInject(ScheduleScreenKey::class, AppScope::class)
@@ -69,8 +71,33 @@ fun ScheduleScreen(
     state: ScheduleState,
 ) {
     val sink by rememberUpdatedState(state.eventSink)
-    val agenda = state.agenda
 
+    // Phones and narrow windows have room for one pane and show the day-by-day list. Wide windows
+    // (desktop, tablets in landscape) show the whole week, with a panel beside it.
+    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+    val desktop = directive.maxHorizontalPartitions >= 2
+
+    // Keyboard shortcuts work whenever the schedule has focus, so it takes focus back when a sheet closes.
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(state.overlay == ScheduleOverlay.None) { focusRequester.requestFocus() }
+    val shortcuts = Modifier
+        .focusRequester(focusRequester)
+        .focusable()
+        .onPreviewKeyEvent { event -> shortcut(event, state.overlay, state.planForMe, desktop)?.also(sink) != null }
+
+    val content = modifier.fillMaxSize().background(FtTheme.colors.background).then(shortcuts)
+    if (desktop) DesktopSchedule(state, sink, directive, content) else PhoneSchedule(state, sink, content)
+}
+
+// The day-by-day list, with plans and Plan for me opening from the bottom.
+@Composable
+private fun PhoneSchedule(
+    state: ScheduleState,
+    sink: (ScheduleEvent) -> Unit,
+    modifier: Modifier,
+) {
+    val agenda = state.agenda
+    val overlay = state.overlay
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = agenda.firstDate.daysUntil(agenda.today))
     val topLinePx = with(LocalDensity.current) { 24.dp.toPx() }
 
@@ -89,30 +116,70 @@ fun ScheduleScreen(
             .collect { sink(ScheduleEvent.VisibleDateChanged(agenda.dateAt(it))) }
     }
 
-    // Keyboard shortcuts work whenever the schedule has focus, so it takes focus back when a sheet closes.
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(state.overlay == ScheduleOverlay.None) { focusRequester.requestFocus() }
-    val shortcuts = Modifier
-        .focusRequester(focusRequester)
-        .focusable()
-        .onPreviewKeyEvent { event -> shortcut(event, state.overlay, state.planForMe)?.also(sink) != null }
+    Box(modifier) {
+        Column(Modifier.fillMaxSize()) {
+            ScheduleHeader(state.monthTitle, sink, Modifier.statusBarsPadding())
+            Agenda(
+                agenda = agenda,
+                listState = listState,
+                bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                sink = sink,
+                modifier = Modifier.weight(1f),
+            )
+        }
 
-    // Phones and narrow windows have room for one pane, so plans and Plan for me open from the bottom.
-    // Wide windows (desktop, tablets in landscape) show them in a panel beside the agenda instead.
-    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfo())
-    if (directive.maxHorizontalPartitions < 2) {
-        Box(modifier.fillMaxSize().background(FtTheme.colors.background).then(shortcuts)) {
-            ScheduleMain(state, listState, sink, cardsInPanel = false)
-            when (val overlay = state.overlay) {
-                is ScheduleOverlay.PlanSheet -> PlanSheet(overlay, sink)
-                is ScheduleOverlay.Goal -> GoalSheet(overlay, sink)
-                else -> Unit
+        when (overlay) {
+            is ScheduleOverlay.Review -> {
+                BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
+                ReviewCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
+            }
+
+            is ScheduleOverlay.Move -> {
+                BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
+                MoveCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
+            }
+
+            else -> if (state.planForMe) {
+                BottomFade(132.dp, solidFraction = 0.52f, modifier = Modifier.align(Alignment.BottomCenter))
+                AskBar(onClick = { sink(ScheduleEvent.OpenGoal) }, modifier = Modifier.align(Alignment.BottomCenter))
             }
         }
-        return
-    }
 
-    val panelOpen = state.overlay.inPanel()
+        when (overlay) {
+            is ScheduleOverlay.DatePicker -> {
+                FtScrim(onDismiss = { sink(ScheduleEvent.Close) })
+                DatePickerCard(overlay, sink, Modifier.align(Alignment.TopCenter).fillMaxWidth())
+            }
+
+            is ScheduleOverlay.PlanSheet -> PlanSheet(overlay, sink)
+
+            is ScheduleOverlay.Goal -> GoalSheet(overlay, sink)
+
+            else -> Unit
+        }
+    }
+}
+
+// The week as columns, and a panel on the right that always shows Plan for me, or whatever is open.
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun DesktopSchedule(
+    state: ScheduleState,
+    sink: (ScheduleEvent) -> Unit,
+    directive: PaneScaffoldDirective,
+    modifier: Modifier,
+) {
+    // There's no list to scroll, so a request to go to a date just makes it the one in view.
+    LaunchedEffect(state.scrollRequest) {
+        val request = state.scrollRequest ?: return@LaunchedEffect
+        sink(ScheduleEvent.VisibleDateChanged(request.date))
+        sink(ScheduleEvent.ScrollSettled)
+    }
+    val weekStart = weekStartOf(state.visibleDate)
+    // With Plan for me off the panel only shows while a plan is open, and the week fills the window otherwise.
+    val planOpen = state.overlay !is ScheduleOverlay.None && state.overlay !is ScheduleOverlay.DatePicker
+    val panelOpen = state.planForMe || planOpen
+
     SupportingPaneScaffold(
         directive = directive,
         value = ThreePaneScaffoldValue(
@@ -121,7 +188,18 @@ fun ScheduleScreen(
             tertiary = PaneAdaptedValue.Hidden,
         ),
         mainPane = {
-            AnimatedPane { ScheduleMain(state, listState, sink, cardsInPanel = true) }
+            AnimatedPane {
+                Box(Modifier.fillMaxSize().background(FtTheme.colors.background)) {
+                    Column(Modifier.fillMaxSize()) {
+                        ScheduleHeader(weekTitle(weekStart), sink, Modifier.statusBarsPadding(), byWeek = true)
+                        WeekView(state.agenda, weekStart, sink, Modifier.weight(1f))
+                    }
+                    (state.overlay as? ScheduleOverlay.DatePicker)?.let { picker ->
+                        FtScrim(onDismiss = { sink(ScheduleEvent.Close) })
+                        DatePickerCard(picker, sink, Modifier.align(Alignment.TopCenter).fillMaxWidth())
+                    }
+                }
+            }
         },
         supportingPane = {
             AnimatedPane {
@@ -130,16 +208,17 @@ fun ScheduleScreen(
                     is ScheduleOverlay.Goal -> SidePanel(spacing = 16.dp) { GoalSheetContent(overlay, sink) }
                     is ScheduleOverlay.Review -> SidePanel { ReviewCard(overlay, sink) }
                     is ScheduleOverlay.Move -> SidePanel { MoveCard(overlay, sink) }
-                    else -> Unit
+                    else -> SidePanel { PlanForMePrompt(state.planForMe, sink) }
                 }
             }
         },
-        modifier = modifier.fillMaxSize().background(FtTheme.colors.background).then(shortcuts),
+        modifier = modifier,
     )
 }
 
 // Plain keys only work while nothing is open, so they never get in the way of typing in a sheet.
-private fun shortcut(event: KeyEvent, overlay: ScheduleOverlay, planForMe: Boolean): ScheduleEvent? {
+// On desktop the arrows move a week, since the whole week is on screen.
+private fun shortcut(event: KeyEvent, overlay: ScheduleOverlay, planForMe: Boolean, desktop: Boolean): ScheduleEvent? {
     if (event.type != KeyEventType.KeyDown) return null
     val command = event.isCtrlPressed || event.isMetaPressed
     return when {
@@ -148,68 +227,9 @@ private fun shortcut(event: KeyEvent, overlay: ScheduleOverlay, planForMe: Boole
         command && event.key == Key.Comma -> ScheduleEvent.OpenSettings
         command && event.key == Key.K && planForMe -> ScheduleEvent.OpenGoal
         command -> null
-        event.key == Key.DirectionLeft -> ScheduleEvent.PreviousDay
-        event.key == Key.DirectionRight -> ScheduleEvent.NextDay
+        event.key == Key.DirectionLeft -> if (desktop) ScheduleEvent.PreviousWeek else ScheduleEvent.PreviousDay
+        event.key == Key.DirectionRight -> if (desktop) ScheduleEvent.NextWeek else ScheduleEvent.NextDay
         event.key == Key.T -> ScheduleEvent.GoToToday
         else -> null
-    }
-}
-
-// On a desktop the agenda would otherwise stretch across the whole window.
-private val MAX_CONTENT_WIDTH = 760.dp
-
-// What moves into the side panel on wide windows. The date picker stays as a dropdown under the header.
-private fun ScheduleOverlay.inPanel(): Boolean =
-    this is ScheduleOverlay.PlanSheet ||
-        this is ScheduleOverlay.Goal ||
-        this is ScheduleOverlay.Review ||
-        this is ScheduleOverlay.Move
-
-// The header, agenda and ask bar, with the suggestion cards and date picker on top.
-@Composable
-private fun ScheduleMain(
-    state: ScheduleState,
-    listState: LazyListState,
-    sink: (ScheduleEvent) -> Unit,
-    cardsInPanel: Boolean,
-) {
-    val overlay = state.overlay
-    Box(Modifier.fillMaxSize().background(FtTheme.colors.background)) {
-        Column(Modifier.fillMaxHeight().widthIn(max = MAX_CONTENT_WIDTH).align(Alignment.TopCenter)) {
-            ScheduleHeader(state.monthTitle, sink, Modifier.statusBarsPadding())
-            Agenda(
-                agenda = state.agenda,
-                listState = listState,
-                bottomInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
-                sink = sink,
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        when {
-            overlay is ScheduleOverlay.Review && !cardsInPanel -> {
-                BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
-                ReviewCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
-            }
-
-            overlay is ScheduleOverlay.Move && !cardsInPanel -> {
-                BottomFade(150.dp, solidFraction = 0.4f, modifier = Modifier.align(Alignment.BottomCenter))
-                MoveCard(overlay, sink, Modifier.align(Alignment.BottomCenter))
-            }
-
-            state.planForMe && !(cardsInPanel && overlay.inPanel()) &&
-                overlay !is ScheduleOverlay.Review && overlay !is ScheduleOverlay.Move -> {
-                BottomFade(132.dp, solidFraction = 0.52f, modifier = Modifier.align(Alignment.BottomCenter))
-                AskBar(
-                    onClick = { sink(ScheduleEvent.OpenGoal) },
-                    modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = MAX_CONTENT_WIDTH),
-                )
-            }
-        }
-
-        if (overlay is ScheduleOverlay.DatePicker) {
-            FtScrim(onDismiss = { sink(ScheduleEvent.Close) })
-            DatePickerCard(overlay, sink, Modifier.align(Alignment.TopCenter).fillMaxWidth())
-        }
     }
 }

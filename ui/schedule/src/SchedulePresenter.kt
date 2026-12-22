@@ -164,6 +164,7 @@ fun SchedulePresenter(
         } else {
             "${visibleDate.month.displayName.take(3)} ${visibleDate.year}"
         },
+        visibleDate = visibleDate,
         scrollRequest = scrollRequest,
         overlay = overlay,
         planForMe = planForMe,
@@ -176,6 +177,10 @@ fun SchedulePresenter(
             ScheduleEvent.PreviousDay -> goTo((aim ?: visibleDate).plus(-1, DateTimeUnit.DAY))
 
             ScheduleEvent.NextDay -> goTo((aim ?: visibleDate).plus(1, DateTimeUnit.DAY))
+
+            ScheduleEvent.PreviousWeek -> goTo((aim ?: visibleDate).plus(-7, DateTimeUnit.DAY))
+
+            ScheduleEvent.NextWeek -> goTo((aim ?: visibleDate).plus(7, DateTimeUnit.DAY))
 
             ScheduleEvent.GoToToday -> goTo(today)
 

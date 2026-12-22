@@ -16,4 +16,5 @@ name: Set up once and see the schedule
 - assertVisible: "Muay Thai"
 - tapOn: "See my schedule"
 - assertVisible: "Today"
-- assertVisible: "What do you want time for?"
+# Plan for me is off until it's turned on in Settings.
+- assertNotVisible: "What do you want time for?"

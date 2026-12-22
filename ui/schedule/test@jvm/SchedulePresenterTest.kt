@@ -32,7 +32,7 @@ class SchedulePresenterTest {
     )
     private val plans = FakePlanRepository()
     private val goals = FakeGoalRepository()
-    private val settings = FakeSettingsRepository()
+    private val settings = FakeSettingsRepository(planForMeEnabled = true)
 
     private val tomorrow = Now.date().plus(1, DateTimeUnit.DAY)
     private val evening = 17 * 60
@@ -188,6 +188,17 @@ class SchedulePresenterTest {
             awaitUntil { it.overlay is ScheduleOverlay.DatePicker }.eventSink(ScheduleEvent.PickDate(tomorrow))
 
             awaitUntil { it.overlay == ScheduleOverlay.None }
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun `GIVEN the week view WHEN next week is tapped THEN it asks to go a week ahead`() = runTest {
+        schedule {
+            awaitItem().eventSink(ScheduleEvent.NextWeek)
+
+            val request = awaitUntil { it.scrollRequest != null }.scrollRequest
+            assertEquals(Now.date().plus(7, DateTimeUnit.DAY), request?.date)
             cancelAndIgnoreRemainingEvents()
         }
     }

@@ -7,7 +7,7 @@ import settings.repository.SettingsRepository
 
 class FakeSettingsRepository(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
-    planForMeEnabled: Boolean = true,
+    planForMeEnabled: Boolean = false,
 ) : SettingsRepository {
     private val _themeMode = MutableStateFlow<ThemeMode?>(themeMode)
     override val themeMode: StateFlow<ThemeMode?> = _themeMode

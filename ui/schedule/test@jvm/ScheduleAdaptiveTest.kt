@@ -6,8 +6,10 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runDesktopComposeUiTest
@@ -53,6 +55,7 @@ class ScheduleAdaptiveTest {
     private fun state(overlay: ScheduleOverlay = ScheduleOverlay.None) = ScheduleState(
         agenda = agenda,
         monthTitle = "December",
+        visibleDate = today,
         scrollRequest = null,
         overlay = overlay,
         planForMe = true,
@@ -70,7 +73,7 @@ class ScheduleAdaptiveTest {
         }
 
     @Test
-    fun `GIVEN a desktop-sized window WHEN a new plan is open THEN it shows in a panel beside the agenda`() =
+    fun `GIVEN a desktop-sized window WHEN a new plan is open THEN it shows in the panel beside the week`() =
         runDesktopComposeUiTest(width = 1280, height = 800) {
             setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state(newPlan)) } }
 
@@ -81,21 +84,55 @@ class ScheduleAdaptiveTest {
         }
 
     @Test
-    fun `GIVEN a desktop-sized window WHEN nothing is open THEN the agenda keeps a readable width`() =
-        runDesktopComposeUiTest(width = 1600, height = 900) {
+    fun `GIVEN a desktop-sized window WHEN nothing is open THEN the week shows with Plan for me beside it`() =
+        runDesktopComposeUiTest(width = 1280, height = 800) {
             setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
 
-            val free = onAllNodesWithText("5 h free").onFirst().getBoundsInRoot()
-            assertTrue(free.left > 300.dp, "The agenda should be centred, but starts at ${free.left}")
+            onNodeWithText("Mon").assertExists()
+            onNodeWithText("Sun").assertExists()
+            onNodeWithText("Plan for me").assertExists()
+            onNodeWithText("What do you want time for?").performClick()
+
+            events.assertEvent(ScheduleEvent.OpenGoal)
         }
 
     @Test
-    fun `GIVEN nothing is open WHEN the right arrow is pressed THEN it asks for the next day`() = runDesktopComposeUiTest {
+    fun `GIVEN Plan for me is off WHEN the desktop week shows THEN there is no panel`() =
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state().copy(planForMe = false)) } }
+
+            onNodeWithText("Mon").assertExists()
+            onNodeWithText("Plan for me").assertDoesNotExist()
+            onNodeWithText("Tap a free slot in the week to add a plan yourself.").assertDoesNotExist()
+        }
+
+    @Test
+    fun `GIVEN a desktop-sized window WHEN next is tapped THEN it asks for the next week`() =
+        runDesktopComposeUiTest(width = 1280, height = 800) {
+            setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
+
+            onNodeWithContentDescription("Next week").performClick()
+
+            events.assertEvent(ScheduleEvent.NextWeek)
+        }
+
+    @Test
+    fun `GIVEN a phone-sized window WHEN the right arrow is pressed THEN it asks for the next day`() =
+        runDesktopComposeUiTest(width = 400, height = 860) {
+            setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
+
+            onRoot().performKeyInput { pressKey(Key.DirectionRight) }
+
+            events.assertEvent(ScheduleEvent.NextDay)
+        }
+
+    @Test
+    fun `GIVEN the desktop week WHEN the right arrow is pressed THEN it asks for the next week`() = runDesktopComposeUiTest {
         setContent { FtTheme(dark = false) { ScheduleScreen(Modifier, state()) } }
 
         onRoot().performKeyInput { pressKey(Key.DirectionRight) }
 
-        events.assertEvent(ScheduleEvent.NextDay)
+        events.assertEvent(ScheduleEvent.NextWeek)
     }
 
     @Test

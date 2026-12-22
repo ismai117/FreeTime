@@ -10,6 +10,8 @@ data class SettingsState(
     val planForMe: Boolean,
     // Null when Plan for me is off.
     val aiModel: AiModelUi?,
+    // On desktop, the setup step being changed in the pane beside the list. Null when none is open.
+    val selectedStep: Int?,
     val eventSink: (SettingsEvent) -> Unit,
 ) : CircuitUiState
 
