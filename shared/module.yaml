@@ -2,7 +2,7 @@
 # It depends on every module directly so Metro can collect their contributions.
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64 ]
+  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
 
 apply:
   - //templates/compose.module-template.yaml

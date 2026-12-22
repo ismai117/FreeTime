@@ -99,6 +99,32 @@ jobs:
           path: build/tasks/_androidApp_buildAndroidDebug/*.apk
           retention-days: 7
 
+  build-desktop:
+    name: Build desktop
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Cache Kotlin Toolchain and Gradle downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.kotlin-cache
+            ~/.gradle/caches
+          key: ${{ runner.os }}-kotlin-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
+          restore-keys: ${{ runner.os }}-kotlin-
+
+      - name: Build desktop app
+        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" build -m desktopApp
+
   build-ios:
     name: Build iOS
     runs-on: macos-latest
