@@ -40,7 +40,6 @@ import org.freetime.designsystem.FtIcons
 import org.freetime.designsystem.FtListRow
 import org.freetime.designsystem.FtSegmentedControl
 import org.freetime.designsystem.FtText
-import org.freetime.designsystem.FtTextButton
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.bleed
 import settings.model.ThemeMode
@@ -126,12 +125,6 @@ private fun SettingsList(
                     segmentWidth = 72.dp,
                 )
             }
-
-            FtTextButton(
-                text = "Onboarding",
-                onClick = { sink(SettingsEvent.RestartSetup) },
-                height = 60.dp,
-            )
         }
     }
 }

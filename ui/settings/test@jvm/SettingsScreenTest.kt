@@ -56,15 +56,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `GIVEN Settings WHEN Onboarding is tapped THEN it asks to restart setup`() = runDesktopComposeUiTest(width = 400, height = 860) {
-        setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
-
-        onNodeWithText("Onboarding").performClick()
-
-        events.assertEvent(SettingsEvent.RestartSetup)
-    }
-
-    @Test
     fun `GIVEN Settings WHEN back is tapped THEN it asks to go back`() = runDesktopComposeUiTest(width = 400, height = 860) {
         setContent { FtTheme(dark = false) { SettingsScreen(Modifier, state()) } }
 
