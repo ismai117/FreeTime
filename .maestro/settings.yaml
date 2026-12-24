@@ -1,18 +1,11 @@
-appId: org.freetime
-name: Change the theme and turn Plan for me on and off
+# Pass the app id: -e APP_ID=org.freetime on Android, -e APP_ID=org.freetime.FreeTime on iOS.
+appId: ${APP_ID}
+name: Change the theme in Settings
 ---
 - runFlow: subflows/set-up.yaml
-- assertNotVisible: "What do you want time for?"
 - tapOn: "Settings"
 - assertVisible: "Appearance"
 - tapOn: "Dark"
-- assertNotVisible: "AI model"
-- tapOn: "Plan for me"
-- assertVisible: "AI model"
+- tapOn: "Light"
 - tapOn: "Back to schedule"
-- assertVisible: "What do you want time for?"
-- tapOn: "Settings"
-- tapOn: "Plan for me"
-- assertNotVisible: "AI model"
-- tapOn: "Back to schedule"
-- assertNotVisible: "What do you want time for?"
+- assertVisible: "Today"

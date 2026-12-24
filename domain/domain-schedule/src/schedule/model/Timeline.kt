@@ -15,7 +15,6 @@ data class Slot(
     val start: Int,
     val end: Int,
     val plan: Plan? = null,
-    val suggestionId: Int? = null,
 ) {
     val length: Int get() = end - start
 }
@@ -32,7 +31,7 @@ enum class SlotKind {
 
 const val MIN_FREE_MINUTES = 45
 
-fun Week.timeline(date: LocalDate, proposal: Proposal? = null): List<Slot> {
+fun Week.timeline(date: LocalDate, proposal: MoveProposal? = null): List<Slot> {
     val r = routine
     val w = date.weekday
     val items = mutableListOf<Slot>()
@@ -41,9 +40,9 @@ fun Week.timeline(date: LocalDate, proposal: Proposal? = null): List<Slot> {
     r.fixed.filter { w in it.days }.forEach { items += Slot(SlotKind.Fixed, it.name, it.start, it.end) }
     plans.on(date).forEach { items += Slot(SlotKind.Plan, it.name, it.start, it.end, plan = it) }
     proposal?.items?.filter { it.date == date }?.forEach {
-        items += Slot(SlotKind.Suggested, it.name, it.start, it.end, suggestionId = it.id)
+        items += Slot(SlotKind.Suggested, it.name, it.start, it.end)
     }
-    if (proposal is MoveProposal && proposal.from == date) {
+    if (proposal != null && proposal.from == date) {
         for (i in items.indices) {
             if (items[i].plan?.id == proposal.plan.id) items[i] = items[i].copy(kind = SlotKind.Moved)
         }

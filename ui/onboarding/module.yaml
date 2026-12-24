@@ -6,6 +6,4 @@ apply:
   - //templates/ui.module-template.yaml
 
 dependencies:
-  - $libs.compose.adaptive
-  - $libs.compose.adaptive.layout
   - //domain/domain-routine

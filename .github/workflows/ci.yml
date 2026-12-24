@@ -1,4 +1,4 @@
-name: Build
+name: CI
 
 on:
   push:
@@ -18,7 +18,7 @@ concurrency:
 # Actions are pinned to a commit, with the version in a comment, so a moved tag can't change what runs.
 jobs:
   code-style:
-    name: Check code style
+    name: Code style
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,8 +40,8 @@ jobs:
       - name: Check code style
         run: ./format --check
 
-  test:
-    name: Run tests
+  unit-tests:
+    name: Unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -63,8 +63,10 @@ jobs:
           key: ${{ runner.os }}-kotlin-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
           restore-keys: ${{ runner.os }}-kotlin-
 
+      # The screens, presenters and logic are tested on the JVM. The Maestro jobs check the real app
+      # on Android and iOS.
       - name: Run tests
-        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -p android -p jvm
+        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -p jvm
 
   build-android:
     name: Build Android
@@ -99,10 +101,11 @@ jobs:
           path: build/tasks/_androidApp_buildAndroidDebug/*.apk
           retention-days: 7
 
-  build-desktop:
-    name: Build desktop
+  maestro-android:
+    name: Maestro Android
+    needs: build-android
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,17 +116,31 @@ jobs:
           java-version: "21"
           distribution: "temurin"
 
-      - name: Cache Kotlin Toolchain and Gradle downloads
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Download Android debug APK
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          path: |
-            ~/.kotlin-cache
-            ~/.gradle/caches
-          key: ${{ runner.os }}-kotlin-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
-          restore-keys: ${{ runner.os }}-kotlin-
+          name: android-apk
+          path: apk
 
-      - name: Build desktop app
-        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" build -m desktopApp
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Let the emulator use KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Maestro on an emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb install apk/*.apk
+            maestro test -e APP_ID=org.freetime .maestro
 
   build-ios:
     name: Build iOS
@@ -148,3 +165,52 @@ jobs:
 
       - name: Build iOS app
         run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" build -m iosApp
+
+      # Checks every screen has a presenter and a UI. It needs iOS, so it runs with the iOS build.
+      - name: Check every screen is wired up
+        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -m shared -p iosSimulatorArm64
+
+      # Zipped so the app keeps its file permissions on the way to the Maestro job.
+      - name: Zip the simulator app
+        run: ditto -c -k --keepParent build/tasks/_iosApp_buildIosAppIosSimulatorArm64Debug/bin/Debug-iphonesimulator/FreeTime.app FreeTime-simulator.zip
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-app
+          path: FreeTime-simulator.zip
+          retention-days: 7
+
+  maestro-ios:
+    name: Maestro iOS
+    needs: build-ios
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: "21"
+          distribution: "temurin"
+
+      - name: Download the simulator app
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-simulator-app
+
+      - name: Install Maestro
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Run Maestro on a simulator
+        run: |
+          ditto -x -k FreeTime-simulator.zip .
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID"
+          xcrun simctl install "$UDID" FreeTime.app
+          maestro --device "$UDID" test -e APP_ID=org.freetime.FreeTime .maestro

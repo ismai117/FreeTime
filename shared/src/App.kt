@@ -16,7 +16,6 @@ import org.freetime.core.screenkeys.ScheduleScreenKey
 import org.freetime.designsystem.DarkColors
 import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.LightColors
-import org.jetbrains.compose.reload.DevelopmentEntryPoint
 import routine.repository.RoutineRepository
 import schedule.repository.PlanRepository
 import settings.model.ThemeMode
@@ -30,7 +29,6 @@ class App(
     private val planRepository: PlanRepository,
 ) {
     @Composable
-    @DevelopmentEntryPoint
     operator fun invoke() {
         val themeMode = settingsRepository.themeMode.collectAsState().value
         val routine = routineRepository.routine.collectAsState().value

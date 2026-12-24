@@ -51,7 +51,7 @@ fun FreeDayBar(
 }
 
 @Composable
-internal fun segmentColor(kind: SegmentKind): Color {
+private fun segmentColor(kind: SegmentKind): Color {
     val colors = FtTheme.colors
     return when (kind) {
         SegmentKind.Free -> colors.sun

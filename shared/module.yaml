@@ -2,7 +2,7 @@
 # It depends on every module directly so Metro can collect their contributions.
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //templates/compose.module-template.yaml
@@ -12,14 +12,11 @@ dependencies:
   - //core/circuit: exported
   - //core/screenkeys: exported
   - //designsystem: exported
-  - //network
-  - //data/data-ai
   - //data/data-common: exported
   - //data/data-routine
   - //data/data-schedule
   - //data/data-settings
   - //data/database
-  - //domain/domain-ai: exported
   - //domain/domain-routine: exported
   - //domain/domain-schedule: exported
   - //domain/domain-settings: exported
@@ -29,7 +26,6 @@ dependencies:
   - $compose.runtime
   - $compose.foundation
   - $compose.ui
-  - $compose.hotReload.runtimeApi
 
 settings:
   kotlin:

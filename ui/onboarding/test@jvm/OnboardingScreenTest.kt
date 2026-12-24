@@ -15,7 +15,6 @@ import org.freetime.designsystem.FtTheme
 import routine.model.WEEKDAYS
 
 @OptIn(ExperimentalTestApi::class)
-// The phone layout: a phone-sized window.
 class OnboardingScreenTest {
     private val events = TestEventSink<OnboardingEvent>()
 
