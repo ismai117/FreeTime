@@ -8,11 +8,8 @@ import org.freetime.ui.schedule.components.AgendaUi
 data class ScheduleState(
     val agenda: AgendaUi,
     val monthTitle: String,
-    // The day the user is looking at. The desktop week view shows the week it's in.
-    val visibleDate: LocalDate,
     val scrollRequest: ScrollRequest?,
     val overlay: ScheduleOverlay,
-    val planForMe: Boolean,
     val eventSink: (ScheduleEvent) -> Unit,
 ) : CircuitUiState
 
@@ -46,27 +43,8 @@ sealed interface ScheduleOverlay {
         val editing: Boolean,
     ) : ScheduleOverlay
 
-    data class Goal(
-        val text: String,
-        val examples: List<String>,
-        val finding: Boolean,
-    ) : ScheduleOverlay
-
-    data class Review(
-        val title: String,
-        val why: String,
-        val sessions: List<SessionChip>,
-        val acceptLabel: String,
-    ) : ScheduleOverlay
-
     data class Move(
         val title: String,
         val why: String,
     ) : ScheduleOverlay
 }
-
-data class SessionChip(
-    val label: String,
-    val description: String,
-    val date: LocalDate,
-)

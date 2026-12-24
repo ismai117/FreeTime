@@ -13,10 +13,6 @@ sealed interface ScheduleEvent : CircuitUiEvent {
 
     data object NextDay : ScheduleEvent
 
-    data object PreviousWeek : ScheduleEvent
-
-    data object NextWeek : ScheduleEvent
-
     data object GoToToday : ScheduleEvent
 
     data object OpenSettings : ScheduleEvent
@@ -52,16 +48,6 @@ sealed interface ScheduleEvent : CircuitUiEvent {
     data object RemoveDraft : ScheduleEvent
 
     data object CantMakeIt : ScheduleEvent
-
-    data object OpenGoal : ScheduleEvent
-
-    data class GoalChanged(val text: String) : ScheduleEvent
-
-    data object FindTime : ScheduleEvent
-
-    data class DropSuggestion(val id: Int) : ScheduleEvent
-
-    data class ShowDay(val date: LocalDate) : ScheduleEvent
 
     data object Accept : ScheduleEvent
 

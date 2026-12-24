@@ -8,10 +8,5 @@ interface SettingsRepository {
     // Null until it has been read from disk.
     val themeMode: StateFlow<ThemeMode?>
 
-    // Null until it has been read from disk.
-    val planForMeEnabled: StateFlow<Boolean?>
-
     fun setThemeMode(mode: ThemeMode)
-
-    fun setPlanForMeEnabled(enabled: Boolean)
 }

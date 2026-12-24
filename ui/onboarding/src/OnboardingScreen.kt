@@ -12,13 +12,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.layout.AnimatedPane
-import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
-import androidx.compose.material3.adaptive.layout.SupportingPaneScaffold
-import androidx.compose.material3.adaptive.layout.ThreePaneScaffoldValue
-import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,14 +33,12 @@ import org.freetime.designsystem.FtTheme
 import org.freetime.designsystem.FtTimeRangePicker
 import org.freetime.designsystem.bleed
 import org.freetime.ui.onboarding.components.AddOwnField
-import org.freetime.ui.onboarding.components.DayPreview
 import org.freetime.ui.onboarding.components.DaySelector
 import org.freetime.ui.onboarding.components.FixedItemSheet
 import org.freetime.ui.onboarding.components.FreeDayBar
 
 private val GET_READY_OPTIONS = listOf(0 to "None", 30 to "30 min", 60 to "1 h", 90 to "1.5 h")
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @CircuitInject(OnboardingScreenKey::class, AppScope::class)
 @Composable
 fun OnboardingScreen(
@@ -57,42 +48,11 @@ fun OnboardingScreen(
     val sink = state.eventSink
     val colors = FtTheme.colors
 
-    // Phones and narrow windows show one step at a time. Wide windows show a live preview of the day
-    // beside the step, so each answer shows straight away how much time is left.
-    val directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
     Box(modifier = modifier.fillMaxSize().background(colors.background)) {
-        if (directive.maxHorizontalPartitions < 2) {
-            OnboardingQuestion(
-                state = state,
-                showDayBar = state.step == OnboardingStep.IDEAS,
-                modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize().align(Alignment.TopCenter),
-            )
-        } else {
-            SupportingPaneScaffold(
-                directive = directive,
-                value = ThreePaneScaffoldValue(
-                    primary = PaneAdaptedValue.Expanded,
-                    secondary = PaneAdaptedValue.Expanded,
-                    tertiary = PaneAdaptedValue.Hidden,
-                ),
-                mainPane = {
-                    AnimatedPane {
-                        Box(Modifier.fillMaxSize()) {
-                            OnboardingQuestion(
-                                state = state,
-                                showDayBar = false,
-                                modifier = Modifier.widthIn(
-                                    max = MAX_CONTENT_WIDTH,
-                                ).fillMaxSize().align(Alignment.TopCenter),
-                            )
-                        }
-                    }
-                },
-                supportingPane = {
-                    AnimatedPane { state.freeDay?.let { DayPreview(it) } }
-                },
-            )
-        }
+        OnboardingQuestion(
+            state = state,
+            modifier = Modifier.widthIn(max = MAX_CONTENT_WIDTH).fillMaxSize().align(Alignment.TopCenter),
+        )
 
         state.fixedSheet?.let { FixedItemSheet(it, sink) }
     }
@@ -102,7 +62,6 @@ fun OnboardingScreen(
 @Composable
 private fun OnboardingQuestion(
     state: OnboardingState,
-    showDayBar: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val sink = state.eventSink
@@ -186,7 +145,7 @@ private fun OnboardingQuestion(
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (showDayBar) state.freeDay?.let { FreeDayBar(it) }
+            if (state.step == OnboardingStep.IDEAS) state.freeDay?.let { FreeDayBar(it) }
             FtPrimaryButton(
                 text = state.continueLabel,
                 onClick = { sink(OnboardingEvent.Continue) },

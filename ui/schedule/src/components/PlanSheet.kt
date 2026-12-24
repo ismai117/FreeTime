@@ -43,9 +43,8 @@ fun PlanSheet(
     FtBottomSheet(onDismiss = { sink(ScheduleEvent.Close) }) { PlanSheetContent(sheet, sink) }
 }
 
-// Shown in a bottom sheet on phones and in the side panel on wide windows.
 @Composable
-fun ColumnScope.PlanSheetContent(
+private fun ColumnScope.PlanSheetContent(
     sheet: ScheduleOverlay.PlanSheet,
     sink: (ScheduleEvent) -> Unit,
 ) {

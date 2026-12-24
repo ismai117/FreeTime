@@ -1,5 +1,5 @@
 # Starts from a fresh install and goes through setup with the suggested answers.
-appId: org.freetime
+appId: ${APP_ID}
 ---
 - launchApp:
     clearState: true

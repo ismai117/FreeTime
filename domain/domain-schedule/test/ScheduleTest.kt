@@ -32,25 +32,6 @@ class ScheduleTest {
     }
 
     @Test
-    fun `reads a goal in plain words`() {
-        assertEquals(Goal("Learn to code", 3, 60, byHours = true), readGoal("Learn to code, 3 hours a week"))
-        assertEquals(Goal("Run", 3, 60, byHours = false), readGoal("Run 3 times a week"))
-        assertEquals(Goal("Read", 2, 60, byHours = false), readGoal("Read twice a week"))
-        assertEquals(Goal("Paint", 2, 60, byHours = false), readGoal("I want to paint"))
-    }
-
-    @Test
-    fun `suggested sessions fit in free time`() {
-        val week = Week(Routine(), emptyList())
-        val proposal = week.propose("Learn to code, 3 hours a week", monday)
-        assertEquals(3, proposal.items.size)
-        proposal.items.forEach { s ->
-            val free = week.timeline(s.date).filter { it.kind == SlotKind.Free }
-            assertTrue(free.any { it.start <= s.start && it.end >= s.end }, "$s is not in free time")
-        }
-    }
-
-    @Test
     fun `moving a weekly plan only changes this week`() {
         val plan = Plan(1, "Muay Thai", 18 * 60, 90, weekday = 0, date = monday)
         val week = Week(Routine(), listOf(plan))
