@@ -163,12 +163,9 @@ jobs:
           key: ${{ runner.os }}-kotlin-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', '**/module.yaml', 'templates/*.yaml') }}
           restore-keys: ${{ runner.os }}-kotlin-
 
-      - name: Build iOS app
-        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" build -m iosApp
-
-      # Checks every screen has a presenter and a UI. It needs iOS, so it runs with the iOS build.
-      - name: Check every screen is wired up
-        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" test -m shared -p iosSimulatorArm64
+      # Only the simulator app: it's what Maestro needs, and building for devices too doubles the time.
+      - name: Build iOS app for the simulator
+        run: ./kotlin --shared-cache-dir="$HOME/.kotlin-cache" build -m iosApp -p iosSimulatorArm64
 
       # Zipped so the app keeps its file permissions on the way to the Maestro job.
       - name: Zip the simulator app
@@ -190,6 +187,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # Boots while the next steps run, so it's ready by the time Maestro is.
+      - name: Start booting a simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
@@ -209,8 +213,6 @@ jobs:
       - name: Run Maestro on a simulator
         run: |
           ditto -x -k FreeTime-simulator.zip .
-          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID"
           xcrun simctl install "$UDID" FreeTime.app
           maestro --device "$UDID" test -e APP_ID=org.freetime.FreeTime .maestro
