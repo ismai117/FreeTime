@@ -2,16 +2,16 @@
 
 ![Under development](https://img.shields.io/badge/status-under%20development-orange)
 
-**Know where your time goes, and make the most of what's left.**
+**Organise your week, see where your time goes, and find room for new things.**
 
-Most weeks go by without a clear picture of where the time went. FreeTime gives you that
-picture: how much of each day goes to work, to sleep and to the things you do every week,
-what you've planned, and how much time is really yours.
+FreeTime is a simple way to organise your schedule. Put in your work, your sleep and the
+things you do every week, and it shows you where each day goes, what you've planned, and
+how much time is really yours.
 
-Then it helps you use that time well. Learning a language, training Muay Thai, getting to
-the gym three times a week, finishing that book: the time is usually there, just scattered
-across the week in gaps you don't notice. FreeTime finds those gaps, helps you fill them
-with what matters to you, and moves things around when life gets in the way.
+Want to start something new? Learning a language, training Muay Thai, getting to the gym
+three times a week, finishing that book: the time is usually there, just scattered across
+the week in gaps you don't notice. FreeTime shows you where new things can fit, helps you
+add them to your week, and moves things around when plans change.
 
 <p align="center">
   <img src="docs/screenshots/schedule-light.png" width="240" alt="The schedule in light mode">
