@@ -7,16 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import com.slack.circuit.codegen.annotations.CircuitInject
 import com.slack.circuit.retained.rememberRetained
 import com.slack.circuit.runtime.Navigator
 import dev.zacsweers.metro.AppScope
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -31,10 +27,8 @@ import routine.model.TimeRange
 import routine.model.clock
 import routine.model.dayName
 import routine.model.displayName
-import routine.model.duration
 import routine.model.weekday
 import routine.repository.RoutineRepository
-import schedule.model.GoalProposal
 import schedule.model.MoveProposal
 import schedule.model.NEW_PLAN_ID
 import schedule.model.Now
@@ -43,14 +37,9 @@ import schedule.model.SlotKind
 import schedule.model.Week
 import schedule.model.accept
 import schedule.model.findMove
-import schedule.model.propose
 import schedule.model.timeline
-import schedule.repository.GoalRepository
 import schedule.repository.PlanRepository
-import settings.repository.SettingsRepository
 import kotlin.math.abs
-
-private val GOAL_EXAMPLES = listOf("Muay Thai, 3 times a week", "Learn to code, 3 hours a week", "Read twice a week")
 
 private const val DAYS_BACK = 365
 private const val DAYS_AHEAD = 730
@@ -68,8 +57,6 @@ private sealed interface Mode {
     data object Browsing : Mode
     data class PickingDate(val year: Int, val month: Int, val showMonths: Boolean) : Mode
     data class Editing(val draft: Draft, val field: TimeField?) : Mode
-    data class Asking(val text: String) : Mode
-    data class Reviewing(val proposal: GoalProposal) : Mode
     data class Moving(val proposal: MoveProposal) : Mode
 }
 
@@ -79,14 +66,10 @@ fun SchedulePresenter(
     navigator: Navigator,
     routineRepository: RoutineRepository,
     planRepository: PlanRepository,
-    goalRepository: GoalRepository,
-    settingsRepository: SettingsRepository,
 ): ScheduleState {
-    val scope = rememberCoroutineScope()
     val routine = routineRepository.routine.collectAsState().value ?: Routine()
     val plans = planRepository.plans.collectAsState().value ?: emptyList()
     val week = remember(routine, plans) { Week(routine, plans) }
-    val planForMe = settingsRepository.planForMeEnabled.collectAsState().value ?: false
 
     var today by remember { mutableStateOf(Now.date()) }
     var now by remember { mutableIntStateOf(Now.minutes()) }
@@ -103,12 +86,6 @@ fun SchedulePresenter(
 
     var mode by rememberRetained { mutableStateOf<Mode>(Mode.Browsing) }
 
-    // Not retained on purpose: if the screen is recreated mid-request the request is gone too,
-    // so the sheet must not come back stuck on "Finding time…".
-    var finding by remember { mutableStateOf(false) }
-    var findJob by remember { mutableStateOf<Job?>(null) }
-    val latestWeek by rememberUpdatedState(week)
-    val latestToday by rememberUpdatedState(today)
     var visibleDate by rememberRetained { mutableStateOf(today) }
     var aim by remember { mutableStateOf<LocalDate?>(null) }
     var scrollRequest by remember { mutableStateOf<ScrollRequest?>(null) }
@@ -124,7 +101,6 @@ fun SchedulePresenter(
     }
 
     fun close() {
-        findJob?.cancel()
         mode = Mode.Browsing
     }
 
@@ -132,28 +108,21 @@ fun SchedulePresenter(
         (mode as? Mode.Editing)?.let { mode = transform(it) }
     }
 
-    val proposal = when (val m = mode) {
-        is Mode.Reviewing -> m.proposal
-        is Mode.Moving -> m.proposal
-        else -> null
-    }
+    val proposal = (mode as? Mode.Moving)?.proposal
     val agenda = AgendaUi(
         week = week,
         proposal = proposal,
-        reviewing = mode is Mode.Reviewing,
         today = today,
         now = now,
         firstDate = firstDate,
         dayCount = firstDate.daysUntil(lastDate) + 1,
-        bottomPadding = if (proposal != null) 288 else 116,
+        bottomPadding = if (proposal != null) 288 else 24,
     )
 
     val overlay = when (val m = mode) {
         Mode.Browsing -> ScheduleOverlay.None
         is Mode.PickingDate -> ScheduleOverlay.DatePicker(m.year, m.month, m.showMonths, visibleDate, today)
         is Mode.Editing -> planSheet(m.draft, m.field, week, routine.ideas)
-        is Mode.Asking -> ScheduleOverlay.Goal(m.text, GOAL_EXAMPLES, finding = finding)
-        is Mode.Reviewing -> review(m.proposal)
         is Mode.Moving -> move(m.proposal)
     }
 
@@ -164,10 +133,8 @@ fun SchedulePresenter(
         } else {
             "${visibleDate.month.displayName.take(3)} ${visibleDate.year}"
         },
-        visibleDate = visibleDate,
         scrollRequest = scrollRequest,
         overlay = overlay,
-        planForMe = planForMe,
     ) { event ->
         when (event) {
             is ScheduleEvent.VisibleDateChanged -> visibleDate = event.date
@@ -177,10 +144,6 @@ fun SchedulePresenter(
             ScheduleEvent.PreviousDay -> goTo((aim ?: visibleDate).plus(-1, DateTimeUnit.DAY))
 
             ScheduleEvent.NextDay -> goTo((aim ?: visibleDate).plus(1, DateTimeUnit.DAY))
-
-            ScheduleEvent.PreviousWeek -> goTo((aim ?: visibleDate).plus(-7, DateTimeUnit.DAY))
-
-            ScheduleEvent.NextWeek -> goTo((aim ?: visibleDate).plus(7, DateTimeUnit.DAY))
 
             ScheduleEvent.GoToToday -> goTo(today)
 
@@ -282,44 +245,8 @@ fun SchedulePresenter(
                 }
             }
 
-            ScheduleEvent.OpenGoal -> if (planForMe) {
-                mode = Mode.Asking("")
-                scope.launch { goalRepository.prepare() }
-            }
-
-            is ScheduleEvent.GoalChanged -> (mode as? Mode.Asking)
-                ?.takeIf { !finding }
-                ?.let { mode = Mode.Asking(event.text) }
-
-            ScheduleEvent.FindTime -> (mode as? Mode.Asking)
-                ?.takeIf { !finding && it.text.isNotBlank() }
-                ?.let { asking ->
-                    finding = true
-                    findJob = scope.launch {
-                        try {
-                            val goal = goalRepository.read(asking.text)
-                            if (mode != asking) return@launch
-                            val found = latestWeek.propose(goal, latestToday)
-                            mode = Mode.Reviewing(found)
-                            goTo(found.items.firstOrNull()?.date ?: latestToday)
-                        } finally {
-                            finding = false
-                        }
-                    }
-                }
-
-            is ScheduleEvent.DropSuggestion -> (mode as? Mode.Reviewing)?.let { m ->
-                mode = Mode.Reviewing(m.proposal.copy(items = m.proposal.items.filter { it.id != event.id }))
-            }
-
-            is ScheduleEvent.ShowDay -> goTo(event.date)
-
             ScheduleEvent.Accept -> {
-                when (val m = mode) {
-                    is Mode.Reviewing -> planRepository.update { it.accept(m.proposal) }
-                    is Mode.Moving -> planRepository.update { it.accept(m.proposal) }
-                    else -> Unit
-                }
+                (mode as? Mode.Moving)?.let { m -> planRepository.update { it.accept(m.proposal) } }
                 close()
             }
 
@@ -356,38 +283,6 @@ private fun planSheet(draft: Draft, field: TimeField?, week: Week, ideas: List<S
         clash = clash?.let { "Overlaps with ${it.name.lowercase()} at ${clock(it.start)}" },
         saveLabel = if (draft.id != null) "Save" else "Add to ${draft.date.dayName}",
         editing = draft.id != null,
-    )
-}
-
-private fun perWeek(proposal: GoalProposal): String {
-    val items = proposal.items
-    return when {
-        proposal.byHours -> "${duration(items.sumOf { it.duration })} a week"
-        items.size == 1 -> "once a week"
-        items.size == 2 -> "twice a week"
-        else -> "${items.size} times a week"
-    }
-}
-
-private fun review(proposal: GoalProposal): ScheduleOverlay.Review {
-    val items = proposal.items
-    val untouched = items.withIndex().all { (i, s) -> s.id == i }
-    return ScheduleOverlay.Review(
-        title = if (items.isEmpty()) "No sessions left" else "${proposal.name}, ${perWeek(proposal)}",
-        why = when {
-            items.isEmpty() -> "Close this, or try a smaller goal."
-            items.size < proposal.sessions && untouched -> "Only these times are free. Add them?"
-            proposal.onQuietDays -> "These times are free, on days with nothing else planned. Add them?"
-            else -> "These times are free around your plans. Add them?"
-        },
-        sessions = items.map {
-            SessionChip("${it.date.dayName.take(3)} ${clock(it.start)}", "Show ${it.date.dayName}", it.date)
-        },
-        acceptLabel = when (items.size) {
-            0 -> "Done"
-            1 -> "Add 1 session"
-            else -> "Add ${items.size} sessions"
-        },
     )
 }
 

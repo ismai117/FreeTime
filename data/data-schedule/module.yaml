@@ -1,6 +1,6 @@
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //templates/data.module-template.yaml
@@ -8,6 +8,4 @@ apply:
 dependencies:
   - //data/data-common
   - //data/database
-  - //domain/domain-ai
   - //domain/domain-schedule
-  - $libs.kotlinx.serialization.json

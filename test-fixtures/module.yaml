@@ -1,4 +1,4 @@
-# Fakes of the repositories for the tests. The tests run on the JVM, so only test@jvm uses it.
+# Fakes of the repositories for the tests. The UI tests run on the JVM, so only test@jvm uses it.
 product:
   type: kmp/lib
   platforms: [ jvm ]
@@ -7,7 +7,6 @@ apply:
   - //templates/kotlin.module-template.yaml
 
 dependencies:
-  - //domain/domain-ai: exported
   - //domain/domain-routine: exported
   - //domain/domain-schedule: exported
   - //domain/domain-settings: exported

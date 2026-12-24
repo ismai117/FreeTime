@@ -1,6 +1,6 @@
 product:
   type: kmp/lib
-  platforms: [ android, iosArm64, iosSimulatorArm64, jvm ]
+  platforms: [ android, iosArm64, iosSimulatorArm64 ]
 
 apply:
   - //templates/data.module-template.yaml
@@ -36,9 +36,3 @@ settings@iosSimulatorArm64:
     ksp:
       processorOptions:
         room.schemaLocation: ./schemas@iosSimulatorArm64
-
-settings@jvm:
-  kotlin:
-    ksp:
-      processorOptions:
-        room.schemaLocation: ./schemas@jvm

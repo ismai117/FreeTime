@@ -1,4 +1,5 @@
-appId: org.freetime
+# Pass the app id: -e APP_ID=org.freetime on Android, -e APP_ID=org.freetime.FreeTime on iOS.
+appId: ${APP_ID}
 name: Add a plan to a free slot
 ---
 - runFlow: subflows/set-up.yaml

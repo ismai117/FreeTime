@@ -25,8 +25,6 @@ fun ScheduleHeader(
     monthTitle: String,
     sink: (ScheduleEvent) -> Unit,
     modifier: Modifier = Modifier,
-    // The desktop week view steps a week at a time instead of a day.
-    byWeek: Boolean = false,
 ) {
     Row(
         modifier = modifier
@@ -49,8 +47,8 @@ fun ScheduleHeader(
         Row(verticalAlignment = Alignment.CenterVertically) {
             FtIconButton(
                 icon = FtIcons.ChevronLeft,
-                contentDescription = if (byWeek) "Previous week" else "Previous day",
-                onClick = { sink(if (byWeek) ScheduleEvent.PreviousWeek else ScheduleEvent.PreviousDay) },
+                contentDescription = "Previous day",
+                onClick = { sink(ScheduleEvent.PreviousDay) },
             )
             Box(
                 modifier = Modifier
@@ -63,8 +61,8 @@ fun ScheduleHeader(
             }
             FtIconButton(
                 icon = FtIcons.ChevronRight,
-                contentDescription = if (byWeek) "Next week" else "Next day",
-                onClick = { sink(if (byWeek) ScheduleEvent.NextWeek else ScheduleEvent.NextDay) },
+                contentDescription = "Next day",
+                onClick = { sink(ScheduleEvent.NextDay) },
             )
             FtIconButton(FtIcons.Settings, "Settings", onClick = { sink(ScheduleEvent.OpenSettings) })
         }

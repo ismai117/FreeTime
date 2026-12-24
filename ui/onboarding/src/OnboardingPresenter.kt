@@ -42,7 +42,7 @@ fun OnboardingPresenter(
     var fixedField by rememberSaveable { mutableStateOf(TimeField.Start) }
     var ownText by rememberSaveable { mutableStateOf("") }
 
-    // Phones show this on the last step; desktop shows it beside every step.
+    // Shown on the last step.
     val freeDay = remember(routine) { freeDay(routine) }
     val openFixed = routine.fixed.firstOrNull { it.id == openFixedId }
 
