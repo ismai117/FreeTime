@@ -60,16 +60,6 @@ class SettingsPresenterTest {
     }
 
     @Test
-    fun `GIVEN Settings is open WHEN Onboarding is tapped THEN Onboarding opens from the start`() = runTest {
-        presenterTestOf({ SettingsPresenter(navigator, routines, settings) }) {
-            awaitItem().eventSink(SettingsEvent.RestartSetup)
-
-            assertEquals(OnboardingScreenKey(), navigator.awaitNextScreen())
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    @Test
     fun `GIVEN Settings is open WHEN back is tapped THEN Settings closes`() = runTest {
         presenterTestOf({ SettingsPresenter(navigator, routines, settings) }) {
             awaitItem().eventSink(SettingsEvent.NavigateBack)

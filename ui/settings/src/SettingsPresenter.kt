@@ -33,7 +33,6 @@ fun SettingsPresenter(
         when (event) {
             is SettingsEvent.OpenSetupStep -> navigator.goTo(OnboardingScreenKey(event.step, fromSettings = true))
             is SettingsEvent.SetThemeMode -> settingsRepository.setThemeMode(event.mode)
-            SettingsEvent.RestartSetup -> navigator.goTo(OnboardingScreenKey())
             SettingsEvent.NavigateBack -> navigator.pop()
         }
     }
